@@ -1,0 +1,27 @@
+seed: 0
+device: cuda
+
+paths:
+  data: ${oc.env:COSYNTH_DATA,data}
+  cache: ${oc.env:COSYNTH_CACHE,cache}
+  outputs: ${oc.env:COSYNTH_OUTPUTS,outputs}
+
+audio:
+  sample_rate: 16000
+  max_seconds: 10
+
+splits:
+  train: 0.8
+  val: 0.1
+  test: 0.1
+
+models:
+  audioldm: cvssp/audioldm-s-full-v2
+  clap: laion/clap-htsat-unfused
+  whisper: openai/whisper-large-v3
+  wavlm: microsoft/wavlm-large
+  writer: meta-llama/Llama-3.3-70B-Instruct
+  writer_dev: meta-llama/Llama-3.1-8B-Instruct
+  tts: FunAudioLLM/Fun-CosyVoice3-0.5B-2512
+  judge_qwen: Qwen/Qwen3-Omni-30B-A3B-Instruct
+  judge_af3: nvidia/audio-flamingo-3

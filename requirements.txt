@@ -1,0 +1,10 @@
+torch==2.11.0
+torchaudio==2.11.0
+numpy==2.4.6
+omegaconf==2.4.0
+python-dotenv==1.2.4
+huggingface_hub==2.4.0
+soundfile==0.14.0
+tqdm==4.70.1
+pytest==9.2.0
+-e .
