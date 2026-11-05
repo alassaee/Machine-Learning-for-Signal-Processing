@@ -5,6 +5,7 @@ paths:
   data: ${oc.env:COSYNTH_DATA,data}
   cache: ${oc.env:COSYNTH_CACHE,cache}
   outputs: ${oc.env:COSYNTH_OUTPUTS,outputs}
+  clap_audioldm: ${paths.cache}/clap_audioldm
 
 audio:
   sample_rate: 16000
@@ -15,9 +16,18 @@ splits:
   val: 0.1
   test: 0.1
 
+dataset:
+  manifests_source: https://raw.githubusercontent.com/lovenya/SpeechAudioLM/0149560352c791869a0005922b2d3e32cc31571a
+  samples_repo: lovenya/speechaudiolm-paper
+  samples_commit: 5433cae5929020d0ccc197bffb52d32b335bf9be
+
+audioldm_checkpoint:
+  url: https://zenodo.org/records/7698295/files/audioldm-full-s-v2.ckpt?download=1
+  md5: fca6e5a37c7bf47a701a662d48aeded8
+
 models:
   audioldm: cvssp/audioldm-s-full-v2
-  clap: laion/clap-htsat-unfused
+  clap_laion: laion/clap-htsat-unfused
   whisper: openai/whisper-large-v3
   wavlm: microsoft/wavlm-large
   writer: meta-llama/Llama-3.3-70B-Instruct
