@@ -1,0 +1,39 @@
+a2s:
+  k_neighbors: 5
+  n_candidates: 4
+  items_per_batch: 4
+  writer_model: ${models.writer_dev}
+  writer_4bit: false
+  temperature: 0.9
+  top_p: 0.95
+  max_new_tokens: 60
+  cosyvoice_model_dir: ${paths.cache}/models/Fun-CosyVoice3-0.5B-2512
+  cosyvoice_source_dir: ${paths.cache}/src/CosyVoice
+  voice_split_file: ${paths.data}/manifests/source/ttas_train.jsonl
+  # Same 25 reference voices as the paper's cascade (lovenya/SpeechAudioLM, configs/tts_reference_banks/cosyvoice3_train_25.json).
+  voices:
+    - "11nhZxx4vr4"
+    - "8BCFwnHSBj0"
+    - "DuFMo1Si6W4"
+    - "-ypFVVFS0wY"
+    - "zzT3SE2KB-o"
+    - "P3L1BjKPPME"
+    - "UGrxUKiLwgQ"
+    - "-8xXKLBLOnc"
+    - "457p8RcVeeM"
+    - "qrgKZEK7axA"
+    - "K9lmiWhXu1s"
+    - "hZy4Cswre6s"
+    - "79_nR8rCwNY"
+    - "8rob1Xisi5k"
+    - "w5XnSws_4Ws"
+    - "zea6u-w01EU"
+    - "BpEL_iMk_Dw"
+    - "BDAM1O5WBUc"
+    - "4npDV7xhES0"
+    - "yVR91aTp4tc"
+    - "7ErjCA1qOic"
+    - "x16f06a4tJA"
+    - "-Gz3fJ1ZDCQ"
+    - "JIVGwL0KdLY"
+    - "_ZTCOcx7TrU"
