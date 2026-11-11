@@ -1,0 +1,10 @@
+s2a:
+  n_candidates: 4
+  items_per_batch: 2
+  batch_size: 4
+  steps: 100
+  guidance: 3.0
+  seconds: 10.0
+  seed: 1000
+  prior_steps: 50
+  prior_guidance: 1.0
