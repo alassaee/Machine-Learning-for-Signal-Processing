@@ -1,0 +1,5 @@
+embeddings:
+  batch_size: 8
+  whisper_dtype: float16
+  language: en
+  max_new_tokens: 128

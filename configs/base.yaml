@@ -6,6 +6,7 @@ paths:
   cache: ${oc.env:COSYNTH_CACHE,cache}
   outputs: ${oc.env:COSYNTH_OUTPUTS,outputs}
   clap_audioldm: ${paths.cache}/clap_audioldm
+  ttas: ${oc.env:COSYNTH_TTAS,data/ttas}
 
 audio:
   sample_rate: 16000
