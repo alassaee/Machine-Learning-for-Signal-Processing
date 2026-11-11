@@ -1,0 +1,34 @@
+prior:
+  hidden: 768
+  blocks: 6
+  time_dim: 128
+  dropout: 0.1
+  condition_dropout: 0.1
+  regression_hidden: 1024
+  regression_blocks: 2
+  n_samples: 4
+  sample_steps: 50
+  guidance: 1.0
+
+train:
+  epochs: 100
+  batch_size: 256
+  lr: 3.0e-4
+  weight_decay: 0.01
+  eval_every: 5
+  seed: 0
+  select_metric: cos_best_of_n
+
+data:
+  train: ${paths.cache}/embeddings/s2a_train.pt
+  val: ${paths.cache}/embeddings/s2a_val.pt
+
+synthetic:
+  n_train: 15033
+  n_val: 1887
+  speech_dim: 3072
+  embed_dim: 512
+  n_scenes: 64
+  scenes_per_context: 2
+  noise: 0.3
+  world_seed: 0

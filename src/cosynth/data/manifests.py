@@ -1,3 +1,4 @@
+import hashlib
 import json
 from collections.abc import Iterable
 from pathlib import Path
@@ -21,6 +22,10 @@ def write_jsonl(rows: Iterable[dict], path: str | Path) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as file:
         for row in rows:
             file.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+
+def compat_half(sample_id: str) -> str:
+    return "f" if int(hashlib.md5(sample_id.encode("utf-8")).hexdigest(), 16) % 2 == 0 else "f_eval"
 
 
 def filter_split(rows: list[dict], ledger: list[dict], direction: str, split: str) -> list[dict]:
