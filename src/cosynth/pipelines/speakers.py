@@ -1,6 +1,10 @@
+import json
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
+import soundfile
 import torch
 
 from cosynth.data.manifests import read_jsonl
@@ -15,28 +19,75 @@ def load_voice_bank(sample_ids: list[str], split_file: str | Path, speech_dir: s
 
 
 class CosyVoiceSpeaker:
-    def __init__(self, model_dir: str | Path, source_dir: str | Path, voices: list[tuple[str, str]], device: str = "cuda"):
-        for path in (Path(source_dir), Path(source_dir) / "third_party" / "Matcha-TTS"):
-            if str(path) not in sys.path:
-                sys.path.insert(0, str(path))
-        from cosyvoice.cli.cosyvoice import AutoModel
-
-        self.model = AutoModel(model_dir=str(model_dir), fp16=device.startswith("cuda"))
+    def __init__(
+        self,
+        model_dir: str | Path,
+        source_dir: str | Path,
+        voices: list[tuple[str, str]],
+        python: str | Path | None = None,
+        device: str = "cuda",
+    ):
+        command = [
+            str(python or sys.executable),
+            "-I",
+            str(Path(__file__).with_name("cosyvoice_worker.py")),
+            "--model-dir",
+            str(model_dir),
+            "--source-dir",
+            str(source_dir),
+        ]
+        if device.startswith("cuda"):
+            command.append("--fp16")
         self.voices = voices
+        self.failures: list[str] = []
+        self.workdir = tempfile.TemporaryDirectory(prefix="cosyvoice_")
+        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        self._sample_rate = int(self._receive()["sample_rate"])
+
+    def _receive(self) -> dict:
+        line = self.process.stdout.readline()
+        if not line:
+            raise RuntimeError(f"the CosyVoice worker stopped with code {self.process.wait()}")
+        message = json.loads(line)
+        if "error" in message:
+            raise RuntimeError(f"CosyVoice failed: {message['error']}")
+        return message
 
     @property
     def sample_rate(self) -> int:
-        return int(self.model.sample_rate)
+        return self._sample_rate
 
     def __call__(self, texts: list[str], voices: list[int]) -> list[torch.Tensor]:
         waveforms = []
-        for text, voice in zip(texts, voices):
+        for k, (text, voice) in enumerate(zip(texts, voices)):
+            if not text.strip():
+                waveforms.append(torch.zeros(self.sample_rate // 10))
+                continue
             reference_path, reference_text = self.voices[voice % len(self.voices)]
-            chunks = [
-                item["tts_speech"].detach().cpu()
-                for item in self.model.inference_zero_shot(
-                    text, f"You are a helpful assistant.<|endofprompt|>{reference_text}", reference_path, stream=False
-                )
-            ]
-            waveforms.append(torch.cat(chunks, dim=1).mean(dim=0))
+            output = Path(self.workdir.name) / f"{k}.wav"
+            request = {
+                "text": text,
+                "prompt_text": f"You are a helpful assistant.<|endofprompt|>{reference_text}",
+                "prompt_wav": reference_path,
+                "output": str(output),
+            }
+            self.process.stdin.write(json.dumps(request) + "\n")
+            self.process.stdin.flush()
+            try:
+                self._receive()
+            except RuntimeError as error:
+                if self.process.poll() is not None:
+                    raise
+                print(f"warning: silence instead of {text!r}: {error}", file=sys.stderr, flush=True)
+                self.failures.append(text)
+                waveforms.append(torch.zeros(self.sample_rate // 10))
+                continue
+            data, _ = soundfile.read(output, dtype="float32", always_2d=True)
+            waveforms.append(torch.from_numpy(data).mean(dim=1))
         return waveforms
+
+    def close(self) -> None:
+        if self.process.poll() is None:
+            self.process.stdin.close()
+            self.process.wait(timeout=120)
+        self.workdir.cleanup()

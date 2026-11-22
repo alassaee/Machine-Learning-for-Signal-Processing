@@ -54,7 +54,7 @@ After moving `HF_HOME`, log in to Hugging Face again (`hf auth login`): the Llam
 | 5. Embeddings | `python scripts/cache_embeddings.py --direction s2a --split train` | See below |
 | 6. Training | `python scripts/train_prior.py --kind flow` and `python scripts/train_compat.py` | `--kind nearest`, `regression` or `flow`; add `--synthetic` to test without data |
 | 7. S→A | `python scripts/generate_s2a.py --prior flow --compat-checkpoint <outputs>/compat/f/model.pt` | `--prior oracle` and `--prior transcript` are the controls |
-| 8. A→S | `python scripts/generate_a2s.py --compat-checkpoint <outputs>/compat/f/model.pt` | Needs Llama, CosyVoice 3 and the training speech |
+| 8. A→S | `python scripts/generate_a2s.py --compat-checkpoint <outputs>/compat/f/model.pt` | Needs Llama, CosyVoice 3 and the training speech. On a small GPU, run `--stage write`, then `--stage speak`, then `--stage judge`, so that one large model is loaded at a time; add `--resume` to continue a stopped run |
 
 Embeddings to compute in step 5:
 
@@ -80,8 +80,9 @@ Generations are written to `<outputs>/generations/<system>/<S2A|A2S>/ttas/<split
 - **Vectors sent to AudioLDM must have length 1.** Their length changes the loudness and lowers the match.
 - **A→S setup.** Clone [CosyVoice](https://github.com/FunAudioLLM/CosyVoice) with its submodules into
   `<cache>/src/CosyVoice`, install its requirements, and download `FunAudioLLM/Fun-CosyVoice3-0.5B-2512` into
-  `<cache>/models/`. Its requirements may conflict with this environment: a separate environment is safer.
-  The 25 reference voices are the cascade's, taken from the training speech.
+  `<cache>/models/`. CosyVoice needs torch 2.3.1 and transformers 4.51.3, so it gets its own environment in
+  `<cache>/envs/cosyvoice` (`a2s.cosyvoice_python`). The pipeline runs it as a separate process and sends it one
+  utterance at a time. The 25 reference voices are the cascade's, taken from the training speech.
 
 ## Code
 
@@ -93,3 +94,11 @@ src/cosynth/
 ├── pipelines/   AudioLDM loading, S→A and A→S pipelines, Llama writer, CosyVoice speaker, output writer
 └── eval/        retrieval metrics, word error rate
 ```
+
+## Credits
+
+- The A→S system prompt and the 25 reference voices come from the authors' cascade in
+  [SpeechAudioLM](https://github.com/lovenya/SpeechAudioLM): `baseline_cascaded.py` and
+  `configs/tts_reference_banks/cosyvoice3_train_25.json`.
+- `src/cosynth/embeddings/clap_conversion.py` is adapted from `convert_clap_original_pytorch_to_hf.py` in
+  [transformers](https://github.com/huggingface/transformers) (Apache License 2.0).

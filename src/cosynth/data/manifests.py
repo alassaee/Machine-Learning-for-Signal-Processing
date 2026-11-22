@@ -16,10 +16,10 @@ def read_jsonl(path: str | Path) -> list[dict]:
         return [json.loads(line) for line in file if line.strip()]
 
 
-def write_jsonl(rows: Iterable[dict], path: str | Path) -> None:
+def write_jsonl(rows: Iterable[dict], path: str | Path, append: bool = False) -> None:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8", newline="\n") as file:
+    with open(path, "a" if append else "w", encoding="utf-8", newline="\n") as file:
         for row in rows:
             file.write(json.dumps(row, ensure_ascii=False) + "\n")
 

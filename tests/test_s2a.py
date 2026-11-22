@@ -65,6 +65,21 @@ def test_writer_follows_the_paper_output_format(tmp_path):
     assert json.loads((tmp_path / "summary.json").read_text())["count"] == 1
 
 
+def test_writer_saves_each_record_at_once_and_resumes(tmp_path):
+    options = {"model": "m", "task": "A2S", "dataset": "ttas", "split": "test", "split_file": "x.jsonl", "sample_rate": 16000}
+    writer = GenerationWriter(tmp_path, **options)
+    for sample_id in ("a", "b"):
+        writer.add(row_index=0, sample_id=sample_id, prompt_field="audio_file", prompt="p", waveform=torch.zeros(160))
+    assert [r["sample_id"] for r in read_jsonl(tmp_path / "manifest.jsonl")] == ["a", "b"]
+    resumed = GenerationWriter(tmp_path, **options, resume=True)
+    assert resumed.done == {"a", "b"}
+    resumed.add(row_index=0, sample_id="c", prompt_field="audio_file", prompt="p", waveform=torch.zeros(160))
+    resumed.close()
+    assert [r["sample_id"] for r in read_jsonl(tmp_path / "manifest.jsonl")] == ["a", "b", "c"]
+    assert GenerationWriter(tmp_path, **options).done == set()
+    assert read_jsonl(tmp_path / "manifest.jsonl") == []
+
+
 def test_saved_models_reload_identically(tmp_path):
     torch.manual_seed(0)
     speech, ambience = torch.randn(64, 6), F.normalize(torch.randn(64, DIM), dim=-1)

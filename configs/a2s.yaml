@@ -1,16 +1,16 @@
 a2s:
   k_neighbors: 5
-  n_candidates: 4
-  items_per_batch: 4
+  n_candidates: 8
+  items_per_batch: 2
   writer_model: ${models.writer_dev}
-  writer_4bit: false
+  writer_4bit: true
   temperature: 0.9
   top_p: 0.95
   max_new_tokens: 60
   cosyvoice_model_dir: ${paths.cache}/models/Fun-CosyVoice3-0.5B-2512
   cosyvoice_source_dir: ${paths.cache}/src/CosyVoice
+  cosyvoice_python: ${paths.cache}/envs/cosyvoice/Scripts/python.exe
   voice_split_file: ${paths.data}/manifests/source/ttas_train.jsonl
-  # Same 25 reference voices as the paper's cascade (lovenya/SpeechAudioLM, configs/tts_reference_banks/cosyvoice3_train_25.json).
   voices:
     - "11nhZxx4vr4"
     - "8BCFwnHSBj0"

@@ -6,7 +6,6 @@ import torch
 import torch.nn.functional as F
 import torchaudio
 
-# Same system prompt as the paper's cascade (lovenya/SpeechAudioLM, baseline_cascaded.py).
 SYSTEM_PROMPT = (
     "Generate only natural spoken words. Never provide explanations, reasoning, stage directions, sound "
     "effects, audio descriptions, or presentation-style openings."
@@ -99,10 +98,10 @@ class SpeechGeneration:
 class AmbienceToSpeech:
     def __init__(
         self,
-        index: AmbienceIndex,
-        write: Writer,
-        speak: Speaker,
-        encode_speech: SpeechEncoder,
+        index: AmbienceIndex | None,
+        write: Writer | None,
+        speak: Speaker | None,
+        encode_speech: SpeechEncoder | None,
         speech_sample_rate: int,
         compat=None,
         k_neighbors: int = 5,
@@ -119,10 +118,33 @@ class AmbienceToSpeech:
 
     @torch.no_grad()
     def __call__(self, ambience: torch.Tensor, voices: list[int], exclude: list[str] | None = None) -> list[SpeechGeneration]:
+        neighbors, texts = self.write_candidates(ambience, exclude)
+        return self.speak_candidates(ambience, neighbors, texts, voices)
+
+    @torch.no_grad()
+    def write_candidates(
+        self, ambience: torch.Tensor, exclude: list[str] | None = None
+    ) -> tuple[list[list[Neighbor]], list[list[str]]]:
         neighbors = self.index.search(ambience, self.k_neighbors, exclude)
-        texts = self.write([build_messages(group) for group in neighbors], self.n_candidates)
+        return neighbors, self.write([build_messages(group) for group in neighbors], self.n_candidates)
+
+    @torch.no_grad()
+    def speak_candidates(
+        self, ambience: torch.Tensor, neighbors: list[list[Neighbor]], texts: list[list[str]], voices: list[int]
+    ) -> list[SpeechGeneration]:
+        return self.judge_candidates(ambience, neighbors, texts, self.speak_texts(texts, voices))
+
+    def speak_texts(self, texts: list[list[str]], voices: list[int]) -> list[list[torch.Tensor]]:
         n = self.n_candidates
         waveforms = self.speak([text for group in texts for text in group], [voice for voice in voices for _ in range(n)])
+        return [waveforms[b * n : (b + 1) * n] for b in range(len(texts))]
+
+    @torch.no_grad()
+    def judge_candidates(
+        self, ambience: torch.Tensor, neighbors: list[list[Neighbor]], texts: list[list[str]], spoken: list[list[torch.Tensor]]
+    ) -> list[SpeechGeneration]:
+        n = self.n_candidates
+        waveforms = [w for group in spoken for w in group]
         resampled = [
             torchaudio.functional.resample(w, self.speech_sample_rate, SPEECH_SAMPLE_RATE)
             if self.speech_sample_rate != SPEECH_SAMPLE_RATE
