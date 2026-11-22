@@ -1,0 +1,80 @@
+listening:
+  port: 8766
+  ratings: ${paths.outputs}/listening/ratings.jsonl
+  samples: ${paths.data}/paper_samples
+  our_a2s_manifest: ${paths.outputs}/generations/retrieval_writer_f_n8/A2S/ttas/test/manifest.jsonl
+  overall:
+    label: Note globale
+    question: "Sur 100, cet extrait est-il une bonne réponse à l'entrée ?"
+  directions:
+    a2s:
+      title: Ambiance → parole
+      input:
+        name: Ambiance d'entrée
+        path: ${listening.samples}/reference_audio
+      reference:
+        name: Vraie parole
+        path: ${listening.samples}/reference_speech
+      systems:
+        - id: ours
+          name: Notre système
+          path: ${paths.outputs}/generations/retrieval_writer_f_n8/A2S/ttas/test/audio
+        - id: paper_hierarchical
+          name: "Papier : direct hiérarchique"
+          path: ${listening.samples}/a2s_model_b
+        - id: paper_flat
+          name: "Papier : direct plat"
+          path: ${listening.samples}/a2s_model_a
+        - id: paper_cascade
+          name: "Papier : cascade"
+          path: ${listening.samples}/a2s_cascaded
+      criteria:
+        - id: target_modality
+          label: Modalité
+          question: "Est-ce bien de la parole, et est-elle utilisable ?"
+        - id: perceptual_quality
+          label: Qualité
+          question: "L'extrait sonne-t-il naturel et cohérent, sans défauts évidents ?"
+        - id: scenario_plausibility
+          label: Plausibilité
+          question: "L'entrée et l'extrait pourraient-ils venir d'une même situation crédible ? Un lien indirect raisonnable compte."
+        - id: controlled_detail
+          label: Détail
+          question: "L'extrait donne-t-il des détails utiles, sans inventer de faits invraisemblables ni trop préciser la scène ?"
+        - id: expressive_delivery
+          label: Ton et débit
+          question: "La voix, le rythme et l'émotion conviennent-ils à la scène d'entrée ?"
+    s2a:
+      title: Parole → ambiance
+      input:
+        name: Parole d'entrée
+        path: ${listening.samples}/reference_speech
+      reference:
+        name: Vraie ambiance
+        path: ${listening.samples}/reference_audio
+      systems:
+        - id: ours
+          name: Notre système
+          path: ${paths.outputs}/generations/regression_f/S2A/ttas/test/audio
+        - id: paper_direct
+          name: "Papier : direct"
+          path: ${listening.samples}/s2a_ours
+        - id: paper_cascade
+          name: "Papier : cascade"
+          path: ${listening.samples}/s2a_cascaded
+      criteria:
+        - id: target_modality
+          label: Modalité
+          question: "Est-ce bien un son d'ambiance, et est-il utilisable ?"
+        - id: perceptual_quality
+          label: Qualité
+          question: "L'extrait sonne-t-il naturel et cohérent, sans défauts évidents ?"
+        - id: scenario_plausibility
+          label: Plausibilité
+          question: "L'entrée et l'extrait pourraient-ils venir d'une même situation crédible ? Un lien indirect raisonnable compte."
+        - id: controlled_detail
+          label: Détail
+          question: "L'extrait donne-t-il des détails utiles, sans inventer de faits invraisemblables ni trop préciser la scène ?"
+        - id: acoustic_fit
+          label: Accord acoustique
+          question: "Les sons, leur rythme et l'ambiance correspondent-ils à ce que la parole laisse entendre ?"

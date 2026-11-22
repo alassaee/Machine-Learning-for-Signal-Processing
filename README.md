@@ -71,6 +71,14 @@ Generations are written to `<outputs>/generations/<system>/<S2A|A2S>/ttas/<split
 `source`, `model_extra`), so that the evaluation suite of SpeechAudioLM can read it. This has not been run with their
 `evaluate.py` yet.
 
+## Listening test
+
+`python scripts/listening_test.py` serves the 100 public examples at `http://localhost:8766`. The page has three tabs:
+compare our outputs with the paper's systems, rate them blind with the paper's five G-Eval criteria (1 to 5) and an
+overall score out of 100, and see the mean scores. Each rated example is appended to
+`<outputs>/listening/ratings.jsonl`, and a rater who comes back with the same name continues where they stopped.
+Add `--host 0.0.0.0` so that raters on the same network can connect, and `--ratings <file>` to write elsewhere.
+
 ## Pitfalls
 
 - **AudioLDM's CLAP is not `laion/clap-htsat-unfused`.** Only 2 of 205 text-tower tensors match. Use the converted
@@ -92,7 +100,7 @@ src/cosynth/
 ├── embeddings/  CLAP (AudioLDM's), Whisper, WavLM, CLAP conversion, embedding cache
 ├── models/      priors (nearest, regression, flow matching), compatibility model f, training loop
 ├── pipelines/   AudioLDM loading, S→A and A→S pipelines, Llama writer, CosyVoice speaker, output writer
-└── eval/        retrieval metrics, word error rate
+└── eval/        retrieval metrics, word error rate, listening test
 ```
 
 ## Credits

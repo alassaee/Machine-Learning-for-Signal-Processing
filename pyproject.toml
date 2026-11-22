@@ -10,5 +10,8 @@ requires-python = ">=3.11"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+cosynth = ["eval/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
