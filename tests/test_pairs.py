@@ -17,6 +17,18 @@ def test_pairs_save_load_and_subset(tmp_path):
     assert torch.equal(subset.ambience, pairs.ambience[[2, 0]])
 
 
+def test_select_keeps_the_requested_order_and_rejects_unknown_ids():
+    pairs = PairEmbeddings(["a", "b", "c"], torch.arange(3.0)[:, None], torch.arange(3.0)[:, None])
+    selected = pairs.select(["c", "a"])
+    assert selected.sample_ids == ["c", "a"]
+    assert selected.speech[:, 0].tolist() == [2.0, 0.0]
+    try:
+        pairs.select(["a", "zzz"])
+    except KeyError:
+        return
+    raise AssertionError("unknown id was accepted")
+
+
 def test_synthetic_pairs_are_deterministic_and_unit_norm():
     first, scenes, centers = synthetic_pairs(50, speech_dim=8, embed_dim=4, n_scenes=4, sample_seed=3)
     second, _, _ = synthetic_pairs(50, speech_dim=8, embed_dim=4, n_scenes=4, sample_seed=3)

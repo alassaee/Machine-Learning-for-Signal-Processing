@@ -17,6 +17,13 @@ class PairEmbeddings:
         indices = torch.as_tensor(indices, dtype=torch.long)
         return PairEmbeddings([self.sample_ids[i] for i in indices.tolist()], self.speech[indices], self.ambience[indices])
 
+    def select(self, sample_ids: list[str]) -> "PairEmbeddings":
+        positions = {sample_id: i for i, sample_id in enumerate(self.sample_ids)}
+        missing = [sample_id for sample_id in sample_ids if sample_id not in positions]
+        if missing:
+            raise KeyError(f"{len(missing)} sample ids not found, for example {missing[:3]}")
+        return self.subset([positions[sample_id] for sample_id in sample_ids])
+
     def save(self, path: str | Path) -> None:
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
