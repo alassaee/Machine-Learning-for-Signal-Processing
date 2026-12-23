@@ -1,5 +1,7 @@
 # Écoute et panel de juges
 
+L’[analyse à trois juges](../results/juges/README.md) porte sur l’étude initiale. Elle ajoute les notes individuelles de Gemma 4 E2B aux notes de Qwen et de Voxtral.
+
 ## Étude 2 avec les sélections Ridge
 
 Ouvrir [la page des participants](http://127.0.0.1:8770/) sur le PC. Le bouton **Obtenir mon code** crée un code à quatre chiffres propre à cette étude. Les anciens parcours restent disponibles dans l’étude 1. Pour lancer ou rouvrir l’étude 2 sous Windows, utiliser **Lancer_ecoute.cmd**. La commande équivalente depuis le dépôt est la suivante.

@@ -1,5 +1,7 @@
 # Pilote local de génération et de jugement audio
 
+Le pilote ci-dessous décrit le premier passage avec deux juges. Le [complément avec Gemma 4 E2B](../results/juges/README.md) conserve ces notes et ajoute un troisième juge sur les mêmes extraits.
+
 **La collecte humaine reste indépendante.** Les juges reçoivent les fichiers WAV dans l’ordre prévu par le critère. Ils ignorent le nom du système, la lettre affichée, les codes et les notes des participants. Le serveur d’écoute utilise ses propres fichiers. Les documents de synthèse par système restent dans les répertoires de calcul pour préserver l’écoute à l’aveugle.
 
 ## Vérification des juges sur les extraits de l’étude

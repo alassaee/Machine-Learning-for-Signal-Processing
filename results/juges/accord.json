@@ -1,0 +1,153 @@
+{
+  "s2a": {
+    "spearman": {
+      "qwen25": {
+        "contextual_acoustic_fit": 0.4482894377677006,
+        "controlled_detail": 0.7350034591348126,
+        "perceptual_audio_quality": 0.29362709051932007,
+        "scenario_plausibility": 0.45574932088018827,
+        "target_modality_success": 0.3519862657635154,
+        "overall": 0.5406608109993847
+      },
+      "voxtral": {
+        "contextual_acoustic_fit": -0.16423147147686792,
+        "controlled_detail": 0.23382409314325245,
+        "perceptual_audio_quality": 0.07904485934892722,
+        "scenario_plausibility": -0.06928998993274076,
+        "target_modality_success": -0.14052598531435959,
+        "overall": -0.19156747253928816
+      },
+      "gemma4": {
+        "contextual_acoustic_fit": -0.3304712082299475,
+        "controlled_detail": -0.19135126551684903,
+        "perceptual_audio_quality": -0.17840915994291764,
+        "scenario_plausibility": -0.027715995973096295,
+        "target_modality_success": -0.22734777241940982,
+        "overall": -0.16397819658705617
+      },
+      "panel_2": {
+        "contextual_acoustic_fit": 0.1184876512964903,
+        "controlled_detail": 0.5619825718567272,
+        "perceptual_audio_quality": 0.25633756647618205,
+        "scenario_plausibility": 0.2802891850827641,
+        "target_modality_success": 0.1382883103889717,
+        "overall": 0.3108243427844199
+      },
+      "panel_3": {
+        "contextual_acoustic_fit": -0.026776870349489335,
+        "controlled_detail": 0.3900793905688102,
+        "perceptual_audio_quality": 0.2103397104708741,
+        "scenario_plausibility": 0.22441016094345712,
+        "target_modality_success": 0.013202282059788562,
+        "overall": 0.10234731401634443
+      }
+    },
+    "context": {
+      "qwen25": {
+        "n": 6,
+        "positive": 4,
+        "zero": 0
+      },
+      "voxtral": {
+        "n": 6,
+        "positive": 4,
+        "zero": 0
+      },
+      "gemma4": {
+        "n": 6,
+        "positive": 3,
+        "zero": 0
+      }
+    },
+    "digits": {
+      "qwen25": {
+        "4": 140,
+        "5": 10
+      },
+      "voxtral": {
+        "5": 150
+      },
+      "gemma4": {
+        "4": 139,
+        "5": 11
+      }
+    }
+  },
+  "a2s": {
+    "spearman": {
+      "qwen25": {
+        "controlled_detail": 0.4083817604982824,
+        "expressive_delivery_fit": 0.1640423965945447,
+        "perceptual_audio_quality": 0.4496855110880634,
+        "scenario_plausibility": 0.21611076253529213,
+        "target_modality_success": 0.23370556456097255,
+        "overall": 0.25392234640534445
+      },
+      "voxtral": {
+        "controlled_detail": 0.24023773520540406,
+        "expressive_delivery_fit": 0.21499834540047955,
+        "perceptual_audio_quality": 0.565178511203577,
+        "scenario_plausibility": 0.0581664578252339,
+        "target_modality_success": 0.4276029085555785,
+        "overall": 0.4377434315331398
+      },
+      "gemma4": {
+        "controlled_detail": -0.10903613890496903,
+        "expressive_delivery_fit": -0.01877324429692337,
+        "perceptual_audio_quality": -0.3102897043722405,
+        "scenario_plausibility": 0.046756883405668796,
+        "target_modality_success": 0.00805110078870336,
+        "overall": 0.016690776494654544
+      },
+      "panel_2": {
+        "controlled_detail": 0.4274127087671169,
+        "expressive_delivery_fit": 0.21253994436159673,
+        "perceptual_audio_quality": 0.6248238323464053,
+        "scenario_plausibility": 0.2528003743942859,
+        "target_modality_success": 0.3719161281003802,
+        "overall": 0.3963503058263965
+      },
+      "panel_3": {
+        "controlled_detail": 0.381290645903824,
+        "expressive_delivery_fit": 0.09118432944219922,
+        "perceptual_audio_quality": 0.42756983021488004,
+        "scenario_plausibility": 0.22595431693648554,
+        "target_modality_success": 0.5242161180200189,
+        "overall": 0.41949484923231756
+      }
+    },
+    "context": {
+      "qwen25": {
+        "n": 6,
+        "positive": 5,
+        "zero": 0
+      },
+      "voxtral": {
+        "n": 6,
+        "positive": 3,
+        "zero": 0
+      },
+      "gemma4": {
+        "n": 6,
+        "positive": 3,
+        "zero": 0
+      }
+    },
+    "digits": {
+      "qwen25": {
+        "4": 146,
+        "5": 4
+      },
+      "voxtral": {
+        "5": 98,
+        "3": 28,
+        "4": 23,
+        "2": 1
+      },
+      "gemma4": {
+        "4": 142,
+        "5": 8
+      }
+    }
+  }
+}

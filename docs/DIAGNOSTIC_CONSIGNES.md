@@ -56,7 +56,7 @@ En réponse directe, chaque verdict est le même avec une lettre imposée par la
 
 ## Portée et recommandation pour le rapport
 
-Le [panel prévu](EVAL_PHASE2.md) regroupait Qwen3-Omni, Gemini et OpenAI audio. Ces trois juges restent à évaluer. Le diagnostic local porte sur Qwen2.5-Omni 3B et Voxtral Mini 3B en Q4_K_M et [Gemma 4 E2B](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/tree/main) en Q4_0, avec projecteurs Q8_0 dans llama.cpp b13465. Le serveur signale que sa prise en charge de l’audio est expérimentale. Les observations sont propres à ces modèles, à leur quantification, au moteur et à la tâche de plausibilité.
+L’[évaluation individuelle sur cinq critères](../results/juges/README.md) utilise les trois modèles locaux. Le [panel prévu](EVAL_PHASE2.md) regroupait Qwen3-Omni, Gemini et OpenAI audio. Ces trois juges restent à évaluer. Le diagnostic local porte sur Qwen2.5-Omni 3B et Voxtral Mini 3B en Q4_K_M et [Gemma 4 E2B](https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/tree/main) en Q4_0, avec projecteurs Q8_0 dans llama.cpp b13465. Le serveur signale que sa prise en charge de l’audio est expérimentale. Les observations sont propres à ces modèles, à leur quantification, au moteur et à la tâche de plausibilité.
 
 La modification du texte produit un effet à données constantes. Le test ne permet pas de déterminer ce que chaque modèle a compris des sons, ni de séparer entièrement l’effet du modèle de celui du moteur d’inférence. Une amélioration du taux de réponses valides ne suffit pas à valider le jugement.
 

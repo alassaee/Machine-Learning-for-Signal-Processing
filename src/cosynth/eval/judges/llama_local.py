@@ -102,6 +102,8 @@ class LoopbackJudge:
         self.judge_id, self.family, self.model = judge_id, family, model
         self.port, self.key = port, key
         self.failures = 0
+        self.chat_template_kwargs = None
+        self.timeout = 120
 
     def request(self, route, data=None, timeout=120):
         # No environment proxy, API client, URL override or redirect handling.
@@ -142,7 +144,9 @@ class LoopbackJudge:
             "post_sampling_probs": True,
             "cache_prompt": True,
         }
-        return self.request("/v1/chat/completions", body)["choices"][0]
+        if self.chat_template_kwargs:
+            body["chat_template_kwargs"] = self.chat_template_kwargs
+        return self.request("/v1/chat/completions", body, timeout=self.timeout)["choices"][0]
 
     def score(self, request: PointwiseRequest):
         try:

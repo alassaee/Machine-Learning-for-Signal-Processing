@@ -12,6 +12,7 @@ See the [project proposal](docs/Project_proposal_MLSP.pdf) and the
 
 Open the [interactive report](results/bilan.html) locally in a browser.
 The [listening data and field definitions](results/README.md) cover five complete sessions.
+The [three-judge analysis](results/juges/README.md) compares Qwen, Voxtral and Gemma with the same human ratings.
 The Ridge listening study is separate and has no recorded responses in this release.
 
 ```

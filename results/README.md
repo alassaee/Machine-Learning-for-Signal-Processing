@@ -32,6 +32,10 @@ Pour comparer deux systèmes, calculer la différence de leurs notes moyennes su
 
 Les corrélations entre personnes ont été calculées avant le retrait des identifiants, avec [le script de synthèse](../scripts/listening_snapshot.py). Les CSV permettent de vérifier les moyennes et les différences par scène. Le recalcul des corrélations entre personnes nécessite les données privées de collecte.
 
+## Juges locaux
+
+Le [panel à trois juges](juges/README.md) couvre 60 extraits de la première étude sur cinq critères. Les 900 notes et 36 contrôles sont disponibles avec les consignes et les résultats du panel initial à deux juges.
+
 ## Deuxième étude
 
 Au 23 décembre 2026, aucun fichier de notes Ridge n’était disponible pour l’analyse. Les comparaisons Ridge du bilan sont automatiques. Le [protocole d’écoute](../docs/ECOUTE_ET_PANEL.md) décrit le traitement des sons identiques entre les sélecteurs.
