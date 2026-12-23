@@ -25,7 +25,10 @@ def parse_systems(values: list[str]) -> dict[str, Path]:
 def embed_folder(clap: ClapEmbedder, folder: Path, sample_ids: list[str], batch: int = 16) -> torch.Tensor:
     vectors = []
     for start in range(0, len(sample_ids), batch):
-        waves = [load_mono(folder / f"{sample_id}.wav", SAMPLE_RATE) for sample_id in sample_ids[start : start + batch]]
+        waves = [
+            load_mono(folder / f"{sample_id}.wav", SAMPLE_RATE)
+            for sample_id in sample_ids[start : start + batch]
+        ]
         vectors.append(clap.embed_audio(waves, SAMPLE_RATE))
     return torch.cat(vectors)
 
@@ -46,7 +49,10 @@ def main() -> int:
     scores = {name: {sample_id: {} for sample_id in sample_ids} for name in systems}
     summary = {name: {} for name in systems}
 
-    for judge, model_id in (("audioldm_clap", cfg.paths.clap_audioldm), ("laion_clap", cfg.models.clap_laion)):
+    for judge, model_id in (
+        ("audioldm_clap", cfg.paths.clap_audioldm),
+        ("laion_clap", cfg.models.clap_laion),
+    ):
         clap = ClapEmbedder(model_id, device)
         references = embed_folder(clap, reference_dir, sample_ids)
         for name, folder in systems.items():

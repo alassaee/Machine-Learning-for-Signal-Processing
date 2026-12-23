@@ -5,14 +5,17 @@ Philippe Arvanitis-Vigneault (generation) and Yanis Ngoenkoh (evaluation).
 
 Builds on Jain et al., *Contextual audio–speech co-synthesis* (2026), and on the authors' repositories
 [SALM-model](https://github.com/lovenya/SALM-model) and [SpeechAudioLM](https://github.com/lovenya/SpeechAudioLM).
-The project proposal is in `docs/`.
+See the [project proposal](docs/Project_proposal_MLSP.pdf) and the
+[file-by-file guide in French](docs/GUIDE_DU_CODE.md).
 
 ```
 S→A: speech → Whisper → e_s → prior (N CLAP vectors) → frozen AudioLDM → N ambiences → f picks one
 A→S: ambience → CLAP → nearest training clips → Llama → N utterances → CosyVoice 3 → f picks one
 ```
 
-Only the prior and the compatibility model `f` are trained. Every other model is frozen.
+The prior and compatibility model `f` are trained on paired data. The optional
+[Ridge selector](docs/SELECTEUR.md) fits five weights on S→A validation examples.
+The pretrained encoders, writer and audio generators stay frozen.
 
 ## Setup
 
@@ -68,16 +71,38 @@ Embeddings to compute in step 5:
 Generations are written to `<outputs>/generations/<system>/<S2A|A2S>/ttas/<split>/`: `audio/`, `candidates/`,
 `manifest.jsonl` and `summary.json`. The manifest uses the fields of the authors' baselines (`model`, `task`,
 `dataset`, `split`, `split_file`, `prompt_field`, `row_index`, `sample_id`, `prompt`, `output_file`, `sample_rate`,
-`source`, `model_extra`), so that the evaluation suite of SpeechAudioLM can read it. This has not been run with their
-`evaluate.py` yet.
+`source`, `model_extra`). Use `scripts/export_eval_manifests.py` for the authors’ `evaluate.py` and
+`scripts/eval_paper.py`. The new panel accepts both the native and exported formats.
+
+## Optional S→A candidate selector
+
+`python scripts/generate_s2a.py --prior flow --selector configs/selector_s2a.json` scores the four rendered sounds together.
+It uses the local `compat/f_es` and `priors/regression` checkpoints. Existing `--compat-checkpoint` runs keep the original scoring behavior.
+The [selector report and offline commands](docs/SELECTEUR.md) cover the comparison on saved candidates and the limits of the evaluation.
 
 ## Listening test
 
-`python scripts/listening_test.py` serves the 100 public examples at `http://localhost:8766`. The page has three tabs:
-compare our outputs with the paper's systems, rate them blind with the paper's five G-Eval criteria (1 to 5) and an
-overall score out of 100, and see the mean scores. Each rated example is appended to
-`<outputs>/listening/ratings.jsonl`, and a rater who comes back with the same name continues where they stopped.
-Add `--host 0.0.0.0` so that raters on the same network can connect, and `--ratings <file>` to write elsewhere.
+Double-click `Lancer_ecoute.cmd` on Windows or run `python scripts/listening_test.py --ridge --admin-port 8771`.
+[Study 2](http://127.0.0.1:8770/) compares Ridge and the original selector on the same 12 scenes
+as the original pilot. Identical WAVs within a scene share a single rating. A complete session
+has 66 excerpts. [Local results](http://127.0.0.1:8771/admin) include paired differences for completed sessions.
+Use a fresh four-digit code for this study. Keep its `ratings.jsonl` and `ratings.sessions.jsonl`
+together and private in the separate `listening_ridge` directory.
+
+The original [study 1](http://127.0.0.1:8766/) remains available via `python scripts/listening_test.py`.
+Its five blind responses per scene include a hidden reference. In both studies each participant
+gets a different order and saves one completed scene at a time.
+
+[Guide en français pour l’écoute et le panel](docs/ECOUTE_ET_PANEL.md) ·
+[WavLM, filtering and local judge checks](docs/CONTROLES_EVALUATION.md) ·
+[Technical notes on the evaluation](docs/EVAL_PHASE2.md)
+
+For study 2 export the judge panel with `python scripts/prepare_listening_panel.py --ridge --out outputs/listening_panel_ridge`.
+For study 1 use `python scripts/listening_test.py --admin --port 8767` on the researcher's machine for a
+[read-only local dashboard](http://127.0.0.1:8767/admin). To plan the judge panel on the same
+clips, run `python scripts/prepare_listening_panel.py --out outputs/listening_panel`.
+It prints the two `--dry-run` commands. Hosted judges require explicit `--allow-api` and credentials.
+Simulated judges (`--offline`) exercise the pipeline with synthetic scores and cannot validate the models.
 
 ## Pitfalls
 

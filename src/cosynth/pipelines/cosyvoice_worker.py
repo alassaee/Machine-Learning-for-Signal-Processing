@@ -36,7 +36,9 @@ def main() -> int:
             try:
                 chunks = [
                     item["tts_speech"].detach().cpu()
-                    for item in model.inference_zero_shot(request["text"], request["prompt_text"], request["prompt_wav"], stream=False)
+                    for item in model.inference_zero_shot(
+                        request["text"], request["prompt_text"], request["prompt_wav"], stream=False
+                    )
                 ]
                 torchaudio.save(request["output"], torch.cat(chunks, dim=1), sample_rate)
                 reply({"output": request["output"], "attempts": attempt + 1})

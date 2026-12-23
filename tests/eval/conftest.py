@@ -43,7 +43,11 @@ def export_row(sample_id: str, *, stage: str = "s2a", status: str = "success", i
             "audio_file": f"audio/{sample_id}.wav",
             "reference_audio_file": f"audio/{sample_id}.wav",
         },
-        "output": {"type": "audio", "audio_file": f"outputs/{index:06d}_{sample_id}.wav", "sample_rate": 16000},
+        "output": {
+            "type": "audio",
+            "audio_file": f"outputs/{index:06d}_{sample_id}.wav",
+            "sample_rate": 16000,
+        },
         "timing": {"inference_seconds": None},
         "error": None,
     }

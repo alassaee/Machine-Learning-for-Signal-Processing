@@ -39,18 +39,12 @@ def holm_correct(
     m = p.size
     order = np.argsort(p, kind="mergesort")
     adjusted = np.empty(m, dtype=np.float64)
-    # Step-up: adj[i] = max_{j<=i} min(1, (m-j)*p_(j)) in sorted space.
+    # The running maximum keeps Holm's adjusted p-values nondecreasing by rank.
     running = 0.0
     for rank, idx in enumerate(order):
         candidate = (m - rank) * p[idx]
         running = max(running, candidate)
         adjusted[idx] = min(1.0, running)
-
-    # Enforce monotonicity in sorted order (non-decreasing adjusted p).
-    sorted_adj = adjusted[order].copy()
-    for i in range(1, m):
-        sorted_adj[i] = max(sorted_adj[i], sorted_adj[i - 1])
-    adjusted[order] = np.minimum(sorted_adj, 1.0)
 
     reject = adjusted < alpha
     return adjusted, reject

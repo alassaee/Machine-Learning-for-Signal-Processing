@@ -16,7 +16,9 @@ class OpenAIAudioJudge(SampledApiJudge):
     family = "openai"
     endpoint = "openai.chat.completions"
 
-    def __init__(self, model: str, *, judge_id: str = "openai_audio", api_key: str | None = None, **kwargs: Any):
+    def __init__(
+        self, model: str, *, judge_id: str = "openai_audio", api_key: str | None = None, **kwargs: Any
+    ):
         super().__init__(judge_id, model, **kwargs)
         self.api_key = api_key if api_key is not None else os.environ.get("OPENAI_API_KEY", "")
 
@@ -26,7 +28,9 @@ class OpenAIAudioJudge(SampledApiJudge):
         content: list[dict[str, Any]] = [{"type": "text", "text": prompt.text}]
         for index, clip in enumerate(prompt.clips, start=1):
             content.append({"type": "text", "text": f"Clip {index}:"})
-            content.append({"type": "input_audio", "input_audio": {"data": wav_base64(clip.path), "format": "wav"}})
+            content.append(
+                {"type": "input_audio", "input_audio": {"data": wav_base64(clip.path), "format": "wav"}}
+            )
         return HttpCall(
             url=OPENAI_URL,
             headers={"Authorization": f"Bearer {self.api_key}"},
@@ -48,5 +52,7 @@ class OpenAIAudioJudge(SampledApiJudge):
         if isinstance(content, list):
             content = "".join(part.get("text", "") for part in content if isinstance(part, dict))
         if not isinstance(content, str) or not content.strip():
-            raise ValueError(f"OpenAI returned empty content (finish_reason={choices[0].get('finish_reason')})")
+            raise ValueError(
+                f"OpenAI returned empty content (finish_reason={choices[0].get('finish_reason')})"
+            )
         return content.strip()

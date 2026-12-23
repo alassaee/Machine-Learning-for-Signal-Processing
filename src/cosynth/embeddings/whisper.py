@@ -1,5 +1,3 @@
-import math
-
 import torch
 from transformers import WhisperForConditionalGeneration, WhisperProcessor
 
@@ -43,5 +41,7 @@ class WhisperSpeechEncoder:
         tokens = self.model.generate(
             features, language=self.language, task="transcribe", max_new_tokens=self.max_new_tokens
         )
-        texts = [text.strip() for text in self.processor.tokenizer.batch_decode(tokens, skip_special_tokens=True)]
+        texts = [
+            text.strip() for text in self.processor.tokenizer.batch_decode(tokens, skip_special_tokens=True)
+        ]
         return masked_mean_std(states, lengths).cpu(), texts

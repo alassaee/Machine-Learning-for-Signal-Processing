@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import math
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -13,6 +15,30 @@ from cosynth.eval.scoring.win_rate import PairwiseVerdict
 SCORED = "scored"
 ABSTAINED = "abstained"
 FAILED = "failed"
+
+
+def checked_record(record: Mapping) -> Mapping:
+    """Only an actual numeric grade or an ordered verdict may be called scored."""
+    if record["status"] != SCORED:
+        return record
+    if record["kind"] == "pointwise":
+        value = record.get("score")
+        valid = isinstance(value, (float, int)) and not isinstance(value, bool) and math.isfinite(value)
+    else:
+        valid = (
+            record["kind"] == "pairwise"
+            and isinstance(record.get("system_first"), bool)
+            and record.get("verdict") in tuple(PairwiseVerdict)
+        )
+    if not valid:
+        return {
+            **record,
+            "status": FAILED,
+            "score": None,
+            "verdict": None,
+            "error": "Invalid score or verdict",
+        }
+    return record
 
 
 class ScoreMethod(str, Enum):

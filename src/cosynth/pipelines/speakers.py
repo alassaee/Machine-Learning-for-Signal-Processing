@@ -10,7 +10,9 @@ import torch
 from cosynth.data.manifests import read_jsonl
 
 
-def load_voice_bank(sample_ids: list[str], split_file: str | Path, speech_dir: str | Path) -> list[tuple[str, str]]:
+def load_voice_bank(
+    sample_ids: list[str], split_file: str | Path, speech_dir: str | Path
+) -> list[tuple[str, str]]:
     texts = {Path(row["speech_file"]).stem: row["speech_text"].strip() for row in read_jsonl(split_file)}
     missing = [sample_id for sample_id in sample_ids if sample_id not in texts]
     if missing:
@@ -41,7 +43,9 @@ class CosyVoiceSpeaker:
         self.voices = voices
         self.failures: list[str] = []
         self.workdir = tempfile.TemporaryDirectory(prefix="cosyvoice_")
-        self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        self.process = subprocess.Popen(
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"
+        )
         self._sample_rate = int(self._receive()["sample_rate"])
 
     def _receive(self) -> dict:

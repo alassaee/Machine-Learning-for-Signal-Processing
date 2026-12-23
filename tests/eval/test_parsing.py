@@ -79,7 +79,13 @@ def test_pairwise_valid(raw, verdict):
 
 @pytest.mark.parametrize(
     "raw",
-    ["Feedback: x [RESULT] A or B", "Feedback: x [RESULT] Output A", "[RESULT] A", "Feedback: x [RESULT] 4", "A"],
+    [
+        "Feedback: x [RESULT] A or B",
+        "Feedback: x [RESULT] Output A",
+        "[RESULT] A",
+        "Feedback: x [RESULT] 4",
+        "A",
+    ],
 )
 def test_pairwise_invalid(raw):
     parsed = parse_pairwise(raw)

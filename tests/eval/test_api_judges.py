@@ -50,7 +50,12 @@ def openai_reply(text: str) -> dict:
 
 def scripted(texts, wrap):
     queue = list(texts)
-    return lambda payload: wrap(queue.pop(0)) if not isinstance(queue[0], Exception) else queue.pop(0)
+
+    def respond(_payload):
+        item = queue.pop(0)
+        return item if isinstance(item, Exception) else wrap(item)
+
+    return respond
 
 
 @pytest.fixture
@@ -61,7 +66,9 @@ def clips(tmp_path):
 
 
 def point_request(context: Path, output: Path) -> PointwiseRequest:
-    prompt = RenderedPrompt("Grade it.", (AudioClip("input_audio", context), AudioClip("generated", output)), "v")
+    prompt = RenderedPrompt(
+        "Grade it.", (AudioClip("input_audio", context), AudioClip("generated", output)), "v"
+    )
     return PointwiseRequest("sys", "s1", "s2a", "scenario_plausibility", prompt)
 
 
@@ -123,8 +130,14 @@ def test_sample_mean_estimates_expected_grade(clips):
 
 
 def test_invalid_sample_is_replaced_by_an_extra_draw(clips):
-    texts = ["Feedback: f [RESULT] 4", "no marker", "Feedback: f [RESULT] 5", "Feedback: f [RESULT] 3",
-             "Feedback: f [RESULT] 4", "Feedback: f [RESULT] 2"]
+    texts = [
+        "Feedback: f [RESULT] 4",
+        "no marker",
+        "Feedback: f [RESULT] 5",
+        "Feedback: f [RESULT] 3",
+        "Feedback: f [RESULT] 4",
+        "Feedback: f [RESULT] 2",
+    ]
     judge = OpenAIAudioJudge("o", api_key="k", transport=FakeTransport(scripted(texts, openai_reply)))
     result = judge.score(point_request(*clips))
     assert result.samples == (4, 5, 3, 4, 2)
@@ -158,7 +171,9 @@ def test_client_error_is_not_retried(clips):
     with pytest.raises(HttpError):
         post_with_retries(transport, "u", {}, {}, sleep=waits.append)
     assert waits == [] and len(transport.calls) == 1
-    judge = GeminiJudge("g", api_key="k", transport=FakeTransport(lambda p: HttpError(400, "bad")), sleep=waits.append)
+    judge = GeminiJudge(
+        "g", api_key="k", transport=FakeTransport(lambda p: HttpError(400, "bad")), sleep=waits.append
+    )
     result = judge.score(point_request(*clips))
     assert result.status == FAILED and "400" in result.error
 
@@ -172,7 +187,10 @@ def test_missing_api_key_fails_cleanly(clips, monkeypatch):
 
 def test_cache_avoids_repeat_calls_and_tracks_audio_content(clips, tmp_path):
     cache = ResponseCache(tmp_path / "cache")
-    reply = lambda p: gemini_reply("Feedback: f [RESULT] 3")  # noqa: E731
+
+    def reply(_payload):
+        return gemini_reply("Feedback: f [RESULT] 3")
+
     first = GeminiJudge("g", api_key="k", cache=cache, transport=FakeTransport(reply))
     first.score(point_request(*clips))
     assert first.http_calls == 5
@@ -191,7 +209,11 @@ def test_pairwise_uses_temperature_zero(clips):
     context, output = clips
     transport = FakeTransport(lambda p: gemini_reply("Feedback: A is closer. [RESULT] A"))
     judge = GeminiJudge("g", api_key="k", transport=transport)
-    prompt = RenderedPrompt("Compare.", (AudioClip("input_audio", context), AudioClip("output_a", output), AudioClip("output_b", context)), "p")
+    prompt = RenderedPrompt(
+        "Compare.",
+        (AudioClip("input_audio", context), AudioClip("output_a", output), AudioClip("output_b", context)),
+        "p",
+    )
     result = judge.compare(PairwiseRequest("sys", "s1", "s2a", "c", prompt, system_first=True))
     assert result.status == SCORED and result.verdict is PairwiseVerdict.FIRST
     assert transport.calls[0][2]["generationConfig"]["temperature"] == 0.0
@@ -199,7 +221,15 @@ def test_pairwise_uses_temperature_zero(clips):
 
 def test_gemini_skips_thought_parts_and_reports_blocked():
     judge = GeminiJudge("g", api_key="k", transport=FakeTransport(lambda p: {}))
-    reply = {"candidates": [{"content": {"parts": [{"text": "thinking...", "thought": True}, {"text": "Feedback: x [RESULT] 2"}]}}]}
+    reply = {
+        "candidates": [
+            {
+                "content": {
+                    "parts": [{"text": "thinking...", "thought": True}, {"text": "Feedback: x [RESULT] 2"}]
+                }
+            }
+        ]
+    }
     assert judge.extract_text(reply) == "Feedback: x [RESULT] 2"
     with pytest.raises(ValueError, match="SAFETY"):
         judge.extract_text({"promptFeedback": {"blockReason": "SAFETY"}})

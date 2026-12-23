@@ -1,8 +1,6 @@
-"""Novelty: how far each generated clip is from its nearest training clip.
+"""Measure cosine distance to the nearest training clip in CLAP space.
 
-FAD/KAD reward matching the reference distribution, which a model can do by reproducing
-training clips. The nearest-neighbour cosine distance in CLAP embedding space flags that:
-a distance near 0 means the output is (close to) a copy of some training clip.
+A small distance flags similar embeddings. Confirm suspected copies in the audio.
 """
 
 from __future__ import annotations
@@ -65,7 +63,9 @@ class ClapAudioEmbedder:
 
     sample_rate = 48_000
 
-    def __init__(self, model_id: str = "laion/clap-htsat-unfused", *, device: str = "cpu", batch_size: int = 16):
+    def __init__(
+        self, model_id: str = "laion/clap-htsat-unfused", *, device: str = "cpu", batch_size: int = 16
+    ):
         self.model_id = model_id
         self.device = device
         self.batch_size = batch_size
@@ -82,8 +82,13 @@ class ClapAudioEmbedder:
             self._model = ClapModel.from_pretrained(self.model_id).to(self.device).eval()
         out = []
         for start in range(0, len(paths), self.batch_size):
-            batch = [librosa.load(str(p), sr=self.sample_rate, mono=True)[0] for p in paths[start : start + self.batch_size]]
-            inputs = self._processor(audios=batch, sampling_rate=self.sample_rate, return_tensors="pt").to(self.device)
+            batch = [
+                librosa.load(str(p), sr=self.sample_rate, mono=True)[0]
+                for p in paths[start : start + self.batch_size]
+            ]
+            inputs = self._processor(audios=batch, sampling_rate=self.sample_rate, return_tensors="pt").to(
+                self.device
+            )
             with torch.inference_mode():
                 out.append(self._model.get_audio_features(**inputs).float().cpu().numpy())
         return np.concatenate(out, axis=0)

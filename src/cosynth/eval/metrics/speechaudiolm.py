@@ -56,7 +56,9 @@ class MetricSummary:
     path: Path | None = None
 
 
-def write_capabilities_config(speechaudiolm_root: str | Path, system_ids: Iterable[str], output_path: str | Path) -> Path:
+def write_capabilities_config(
+    speechaudiolm_root: str | Path, system_ids: Iterable[str], output_path: str | Path
+) -> Path:
     """Copy SpeechAudioLM's model capabilities and allow A2S/S2A for ``system_ids``."""
     source = Path(speechaudiolm_root) / "configs" / "model_capabilities.json"
     document = json.loads(source.read_text(encoding="utf-8"))
@@ -90,15 +92,24 @@ def evaluate_command(
     if direction not in _TASKS:
         raise ValueError(f"direction must be a2s or s2a, got {direction!r}")
     argv = [
-        python, "evaluate.py",
-        "--model", system_id,
-        "--stage", direction,
-        "--direction", direction,
-        "--evaluated-run-id", evaluated_run_id,
-        "--manifest", str(Path(manifest).resolve()),
-        "--metrics", metric,
-        "--output-root", str(Path(output_root).resolve()),
-        "--device", device,
+        python,
+        "evaluate.py",
+        "--model",
+        system_id,
+        "--stage",
+        direction,
+        "--direction",
+        direction,
+        "--evaluated-run-id",
+        evaluated_run_id,
+        "--manifest",
+        str(Path(manifest).resolve()),
+        "--metrics",
+        metric,
+        "--output-root",
+        str(Path(output_root).resolve()),
+        "--device",
+        device,
     ]
     if capabilities_config is not None:
         argv += ["--capabilities-config", str(Path(capabilities_config).resolve())]
@@ -165,10 +176,14 @@ def read_geval_criteria(manifest_path: str | Path) -> dict[str, dict[str, float 
     """``sample_id -> criterion -> score`` from a G-Eval audio eval manifest."""
     out: dict[str, dict[str, float | None]] = {}
     for row in _rows(manifest_path):
-        details = ((row.get("output") or {}).get("details") or {})
+        details = (row.get("output") or {}).get("details") or {}
         criteria = details.get("criteria") or {}
         out[row["sample_id"]] = {
-            name: (float(c["score"]) if isinstance(c, dict) and isinstance(c.get("score"), (int, float)) else None)
+            name: (
+                float(c["score"])
+                if isinstance(c, dict) and isinstance(c.get("score"), (int, float))
+                else None
+            )
             for name, c in criteria.items()
         }
     return out

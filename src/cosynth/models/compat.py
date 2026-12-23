@@ -9,7 +9,9 @@ from cosynth.models.layers import Standardizer
 
 
 def tower(input_dim: int, hidden: int, output_dim: int, dropout: float) -> nn.Sequential:
-    return nn.Sequential(nn.Linear(input_dim, hidden), nn.GELU(), nn.Dropout(dropout), nn.Linear(hidden, output_dim))
+    return nn.Sequential(
+        nn.Linear(input_dim, hidden), nn.GELU(), nn.Dropout(dropout), nn.Linear(hidden, output_dim)
+    )
 
 
 class CompatibilityModel(nn.Module):
@@ -47,7 +49,9 @@ class CompatibilityModel(nn.Module):
         weight, bias = self.calibration
         return torch.sigmoid(weight * self.similarity(speech, ambience) + bias)
 
-    def loss(self, speech: torch.Tensor, ambience: torch.Tensor, hard_negatives: torch.Tensor | None = None) -> torch.Tensor:
+    def loss(
+        self, speech: torch.Tensor, ambience: torch.Tensor, hard_negatives: torch.Tensor | None = None
+    ) -> torch.Tensor:
         speech_vectors = self.embed_speech(speech)
         ambience_vectors = self.embed_ambience(ambience)
         scale = self.log_scale.exp().clamp(max=100)
@@ -56,7 +60,9 @@ class CompatibilityModel(nn.Module):
         speech_logits = logits
         if hard_negatives is not None:
             negatives = self.embed_ambience(hard_negatives.flatten(0, 1)).view(*hard_negatives.shape[:2], -1)
-            speech_logits = torch.cat([logits, scale * torch.einsum("bd,bkd->bk", speech_vectors, negatives)], dim=1)
+            speech_logits = torch.cat(
+                [logits, scale * torch.einsum("bd,bkd->bk", speech_vectors, negatives)], dim=1
+            )
         return (F.cross_entropy(speech_logits, targets) + F.cross_entropy(logits.T, targets)) / 2
 
     def fit_calibration(self, speech: torch.Tensor, ambience: torch.Tensor, steps: int = 100) -> None:
@@ -94,7 +100,9 @@ def load_compat(path: str | Path, device: str = "cpu") -> CompatibilityModel:
 
 
 @torch.no_grad()
-def hard_negative_indices(ambience: torch.Tensor, k: int, max_similarity: float = 0.95, chunk: int = 2048) -> torch.Tensor:
+def hard_negative_indices(
+    ambience: torch.Tensor, k: int, max_similarity: float = 0.95, chunk: int = 2048
+) -> torch.Tensor:
     bank = F.normalize(ambience, dim=-1)
     indices = []
     for start in range(0, len(bank), chunk):
@@ -107,7 +115,9 @@ def hard_negative_indices(ambience: torch.Tensor, k: int, max_similarity: float 
 
 
 @torch.no_grad()
-def compat_metrics(model: CompatibilityModel, speech: torch.Tensor, ambience: torch.Tensor) -> dict[str, float]:
+def compat_metrics(
+    model: CompatibilityModel, speech: torch.Tensor, ambience: torch.Tensor
+) -> dict[str, float]:
     speech_vectors = model.embed_speech(speech)
     ambience_vectors = model.embed_ambience(ambience)
     matched = (speech_vectors * ambience_vectors).sum(dim=-1)

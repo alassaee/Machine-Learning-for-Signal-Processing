@@ -29,7 +29,9 @@ def train(
     model.to(device)
     speech, ambience = train_set.speech.to(device), train_set.ambience.to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, epochs * math.ceil(len(train_set) / batch_size))
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, epochs * math.ceil(len(train_set) / batch_size)
+    )
     history, best_value, best_state = [], -math.inf, None
     for epoch in range(1, epochs + 1):
         model.train()

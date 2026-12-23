@@ -1,14 +1,4 @@
-"""Compare Eval-paper and Eval-new on the same frozen generation outputs.
-
-Two questions:
-
-* Anchor check: does Eval-new's Qwen judge reproduce the paper's Qwen scores sample by
-  sample? Same model, same prompt, greedy decoding, so the text grades should match; a
-  low match rate means the two pipelines are not scoring the same thing and every later
-  difference is confounded.
-* Ranking change: do systems rank the same under the paper's single-judge G-Eval and
-  objective metrics as under the new panel? Kendall's τ between every pair of columns.
-"""
+"""Compare SpeechAudioLM and panel grades and rankings on fixed outputs."""
 
 from __future__ import annotations
 
@@ -26,16 +16,20 @@ def anchor_agreement(
     judge_id: str,
     system_id: str,
 ) -> dict[str, dict]:
-    """Per criterion: exact text-grade match rate and Spearman ρ (paper vs Eval-new).
+    """Compare the decoded and expected grades to SpeechAudioLM for each criterion.
 
     ``paper_scores`` is ``sample_id -> criterion -> score`` from the paper's G-Eval manifest.
     """
-    ours: dict[str, dict[str, Mapping]] = {}
-    for r in records:
-        if r["kind"] == "pointwise" and r["judge_id"] == judge_id and r["system_id"] == system_id:
-            ours.setdefault(r["criterion"], {})[r["sample_id"]] = r
+    by_criterion: dict[str, dict[str, Mapping]] = {}
+    for record in records:
+        if (
+            record["kind"] == "pointwise"
+            and record["judge_id"] == judge_id
+            and record["system_id"] == system_id
+        ):
+            by_criterion.setdefault(record["criterion"], {})[record["sample_id"]] = record
     out: dict[str, dict] = {}
-    for criterion, by_sample in ours.items():
+    for criterion, by_sample in by_criterion.items():
         paper, text, expected = [], [], []
         for sample_id, record in by_sample.items():
             reference = (paper_scores.get(sample_id) or {}).get(criterion)
@@ -47,13 +41,15 @@ def anchor_agreement(
         if not paper:
             out[criterion] = {"n": 0}
             continue
-        p, t, e = np.array(paper), np.array(text), np.array(expected)
+        reference_scores = np.array(paper)
+        text_scores = np.array(text)
+        expected_scores = np.array(expected)
         out[criterion] = {
-            "n": int(p.size),
-            "exact_match_rate": float(np.mean(p == t)),
-            "mean_abs_diff_text": float(np.mean(np.abs(p - t))),
-            "spearman_text": _safe(spearman_rho, p, t),
-            "spearman_expected": _safe(spearman_rho, p, e),
+            "n": int(reference_scores.size),
+            "exact_match_rate": float(np.mean(reference_scores == text_scores)),
+            "mean_abs_diff_text": float(np.mean(np.abs(reference_scores - text_scores))),
+            "spearman_text": _safe(spearman_rho, reference_scores, text_scores),
+            "spearman_expected": _safe(spearman_rho, reference_scores, expected_scores),
         }
     return out
 

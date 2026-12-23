@@ -35,27 +35,23 @@ models:
   writer_dev: meta-llama/Llama-3.1-8B-Instruct
   tts: FunAudioLLM/Fun-CosyVoice3-0.5B-2512
   judge_qwen: Qwen/Qwen3-Omni-30B-A3B-Instruct
+  judge_af3: nvidia/audio-flamingo-3
 
-# Hosted judges are not Hugging Face repos, so they stay out of `models`
-# (scripts/check_hf_access.py checks every entry there). Verify the model ids
-# against the provider's current model list before a paid run.
 eval:
-  speechaudiolm_root: ${oc.env:SPEECHAUDIOLM_ROOT,../SpeechAudioLM}
+  speechaudiolm_root: ${oc.env:SPEECHAUDIOLM_ROOT,${paths.cache}/src/SpeechAudioLM}
   judges:
     qwen3_omni:
       backend: qwen3_omni
-      model: Qwen/Qwen3-Omni-30B-A3B-Instruct
+      model: ${models.judge_qwen}
       max_tokens: 512
     gemini:
       backend: gemini
-      model: gemini-2.5-pro
+      model: ${oc.env:GEMINI_JUDGE_MODEL,gemini-3.8-flash}
       n_samples: 5
-      temperature: 1.0
-      pairwise_temperature: 0.0
-      max_output_tokens: 2048
+      max_output_tokens: 4096
     openai_audio:
       backend: openai_audio
-      model: gpt-4o-audio-preview
+      model: ${oc.env:OPENAI_JUDGE_MODEL,gpt-audio-1.5}
       n_samples: 5
       temperature: 1.0
       pairwise_temperature: 0.0

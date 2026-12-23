@@ -49,7 +49,8 @@ def main() -> int:
         rows = [
             row
             for row in rows
-            if (speech_dir / f"{row['sample_id']}.wav").exists() and (audio_dir / f"{row['sample_id']}.wav").exists()
+            if (speech_dir / f"{row['sample_id']}.wav").exists()
+            and (audio_dir / f"{row['sample_id']}.wav").exists()
         ]
     if not rows:
         print(f"no pairs found for {args.direction}/{args.split} in {speech_dir} and {audio_dir}")

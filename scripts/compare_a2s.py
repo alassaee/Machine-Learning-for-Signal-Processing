@@ -23,10 +23,15 @@ def parse_systems(values: list[str]) -> dict[str, str]:
     return systems
 
 
-def transcribe(whisper: WhisperSpeechEncoder, pattern: str, sample_ids: list[str], batch: int = 8) -> tuple[list[str], list[float]]:
+def transcribe(
+    whisper: WhisperSpeechEncoder, pattern: str, sample_ids: list[str], batch: int = 8
+) -> tuple[list[str], list[float]]:
     texts, seconds = [], []
     for start in range(0, len(sample_ids), batch):
-        waves = [load_mono(pattern.format(id=sample_id), SAMPLE_RATE) for sample_id in sample_ids[start : start + batch]]
+        waves = [
+            load_mono(pattern.format(id=sample_id), SAMPLE_RATE)
+            for sample_id in sample_ids[start : start + batch]
+        ]
         seconds += [len(w) / SAMPLE_RATE for w in waves]
         texts += whisper(waves)[1]
     return texts, seconds
@@ -45,7 +50,9 @@ def main() -> int:
     sample_ids = PairEmbeddings.load(args.embeddings).sample_ids
     systems = parse_systems(args.system)
 
-    whisper = WhisperSpeechEncoder(cfg.models.whisper, device, torch.float16 if device == "cuda" else torch.float32)
+    whisper = WhisperSpeechEncoder(
+        cfg.models.whisper, device, torch.float16 if device == "cuda" else torch.float32
+    )
     transcripts, durations = {}, {}
     for name, pattern in systems.items():
         transcripts[name], durations[name] = transcribe(whisper, pattern, sample_ids)
@@ -63,9 +70,14 @@ def main() -> int:
     }
     summary = {name: {"seconds": round(sum(durations[name]) / len(sample_ids), 2)} for name in systems}
 
-    for judge, model_id in (("audioldm_clap", cfg.paths.clap_audioldm), ("laion_clap", cfg.models.clap_laion)):
+    for judge, model_id in (
+        ("audioldm_clap", cfg.paths.clap_audioldm),
+        ("laion_clap", cfg.models.clap_laion),
+    ):
         clap = ClapEmbedder(model_id, device)
-        references = torch.cat([clap.embed_audio(ambience[i : i + 16], SAMPLE_RATE) for i in range(0, len(ambience), 16)])
+        references = torch.cat(
+            [clap.embed_audio(ambience[i : i + 16], SAMPLE_RATE) for i in range(0, len(ambience), 16)]
+        )
         for name in systems:
             texts = transcripts[name]
             queries = torch.cat([clap.embed_text(texts[i : i + 64]) for i in range(0, len(texts), 64)])
@@ -93,7 +105,9 @@ def main() -> int:
         print(f"{name:<24} {values['seconds']:>7.1f}   {cells[0]:>30}   {cells[1]:>30}")
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps({"summary": summary, "scores": scores}, indent=2, ensure_ascii=False), encoding="utf-8")
+    output.write_text(
+        json.dumps({"summary": summary, "scores": scores}, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
     print(f"saved to {output}")
     return 0
 

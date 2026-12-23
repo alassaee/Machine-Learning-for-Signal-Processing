@@ -174,7 +174,9 @@ class SpeechAudioLMPrompts:
         return RenderedPrompt(record["rendered_user_message"], clips, self.pointwise_version)
 
     def is_output_only(self, direction: str, criterion: str) -> bool:
-        record = self._record(direction=direction, criterion=criterion, generated=Path("g.wav"), context=Path("c.wav"))
+        record = self._record(
+            direction=direction, criterion=criterion, generated=Path("g.wav"), context=Path("c.wav")
+        )
         return len(record["audio_attachments"]) == 1
 
     def pairwise(

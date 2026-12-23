@@ -67,7 +67,7 @@ audio { width: 100%; height: 36px; }
       <input type="search" id="search" placeholder="Chercher une phrase ou un son">
       <div class="toggles">
         <label><input type="checkbox" id="blind"> Mode aveugle : noms cachés, ordre mélangé</label>
-        <label><input type="checkbox" id="candidates"> Montrer les 4 candidats et le choix de f</label>
+        <label><input type="checkbox" id="candidates"> Montrer tous les candidats et le choix retenu</label>
       </div>
     </header>
     <ol id="list"></ol>
@@ -112,10 +112,10 @@ function renderItem() {
         <audio controls preload="none" src="${s.audio}"></audio>
         <div class="scores">CLAP AudioLDM ${fmt(s.scores.audioldm_clap)} · LAION ${fmt(s.scores.laion_clap)}</div>
         ${showCandidates.checked && s.candidates.length ? `<div class="candidates">${s.candidates.map((c, j) => `
-          <div class="candidate ${j === s.chosen ? "chosen" : ""}">Candidat ${j + 1}${c.score !== null ? " · score f " + c.score.toFixed(2) : ""}${j === s.chosen ? " · choisi" : ""}
+          <div class="candidate ${j === s.chosen ? "chosen" : ""}">Candidat ${j + 1}${c.score !== null ? " · score " + c.score.toFixed(2) : ""}${j === s.chosen ? " · choisi" : ""}
           <audio controls preload="none" src="${c.audio}"></audio></div>`).join("")}</div>` : ""}
       </article>`).join("")}</div>
-      <p class="hint">Ressemblance CLAP : 1 = même son, environ 0,13 = sons sans rapport. Flèches haut et bas pour changer de phrase.</p></section>`;
+      <p class="hint">Un score CLAP plus élevé indique une plus grande ressemblance avec la référence selon cet encodeur. Utilise les flèches haut et bas pour changer de phrase.</p></section>`;
   renderList(document.getElementById("search").value);
 }
 
@@ -170,9 +170,10 @@ def main() -> int:
         entries = []
         for name, folder, audio_dir, extras in systems:
             extra = extras.get(sample_id, {})
-            candidate_scores = extra.get("scores", [])
+            candidate_scores = extra.get("scores") or []
+            has_scores = any(candidate_scores)
             candidates = [
-                {"audio": url_for(folder / path, root), "score": candidate_scores[k] if extra.get("scores") and any(candidate_scores) else None}
+                {"audio": url_for(folder / path, root), "score": candidate_scores[k] if has_scores else None}
                 for k, path in enumerate(extra.get("candidate_files", []))
             ]
             entries.append(

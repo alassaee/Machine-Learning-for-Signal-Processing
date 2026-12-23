@@ -117,7 +117,9 @@ class AmbienceToSpeech:
         self.n_candidates = n_candidates
 
     @torch.no_grad()
-    def __call__(self, ambience: torch.Tensor, voices: list[int], exclude: list[str] | None = None) -> list[SpeechGeneration]:
+    def __call__(
+        self, ambience: torch.Tensor, voices: list[int], exclude: list[str] | None = None
+    ) -> list[SpeechGeneration]:
         neighbors, texts = self.write_candidates(ambience, exclude)
         return self.speak_candidates(ambience, neighbors, texts, voices)
 
@@ -130,36 +132,56 @@ class AmbienceToSpeech:
 
     @torch.no_grad()
     def speak_candidates(
-        self, ambience: torch.Tensor, neighbors: list[list[Neighbor]], texts: list[list[str]], voices: list[int]
+        self,
+        ambience: torch.Tensor,
+        neighbors: list[list[Neighbor]],
+        texts: list[list[str]],
+        voices: list[int],
     ) -> list[SpeechGeneration]:
         return self.judge_candidates(ambience, neighbors, texts, self.speak_texts(texts, voices))
 
     def speak_texts(self, texts: list[list[str]], voices: list[int]) -> list[list[torch.Tensor]]:
-        n = self.n_candidates
-        waveforms = self.speak([text for group in texts for text in group], [voice for voice in voices for _ in range(n)])
-        return [waveforms[b * n : (b + 1) * n] for b in range(len(texts))]
+        count = self.n_candidates
+        utterances = [text for group in texts for text in group]
+        voice_ids = [voice for voice in voices for _ in range(count)]
+        waveforms = self.speak(utterances, voice_ids)
+        return [waveforms[i * count : (i + 1) * count] for i in range(len(texts))]
 
     @torch.no_grad()
     def judge_candidates(
-        self, ambience: torch.Tensor, neighbors: list[list[Neighbor]], texts: list[list[str]], spoken: list[list[torch.Tensor]]
+        self,
+        ambience: torch.Tensor,
+        neighbors: list[list[Neighbor]],
+        texts: list[list[str]],
+        spoken: list[list[torch.Tensor]],
     ) -> list[SpeechGeneration]:
-        n = self.n_candidates
-        waveforms = [w for group in spoken for w in group]
-        resampled = [
-            torchaudio.functional.resample(w, self.speech_sample_rate, SPEECH_SAMPLE_RATE)
-            if self.speech_sample_rate != SPEECH_SAMPLE_RATE
-            else w
-            for w in waveforms
-        ]
-        features, transcripts = self.encode_speech(resampled)
+        count = self.n_candidates
+        waveforms = [waveform for group in spoken for waveform in group]
+        encoder_input = waveforms.copy()
+        if self.speech_sample_rate != SPEECH_SAMPLE_RATE:
+            encoder_input = [
+                torchaudio.functional.resample(waveform, self.speech_sample_rate, SPEECH_SAMPLE_RATE)
+                for waveform in waveforms
+            ]
+        features, transcripts = self.encode_speech(encoder_input)
         if self.compat is None:
-            scores = torch.zeros(len(texts), n)
+            scores = torch.zeros(len(texts), count)
         else:
             device = next(self.compat.parameters()).device
-            repeated = ambience.repeat_interleave(n, dim=0).to(device)
-            scores = self.compat.score(features.to(device), repeated).view(len(texts), n).cpu()
+            repeated = ambience.repeat_interleave(count, dim=0).to(device)
+            scores = self.compat.score(features.to(device), repeated).view(len(texts), count).cpu()
         chosen = scores.argmax(dim=1).tolist()
-        return [
-            SpeechGeneration(texts[b], waveforms[b * n : (b + 1) * n], transcripts[b * n : (b + 1) * n], scores[b], chosen[b], neighbors[b])
-            for b in range(len(texts))
-        ]
+        generations = []
+        for i, group in enumerate(texts):
+            candidates = slice(i * count, (i + 1) * count)
+            generations.append(
+                SpeechGeneration(
+                    texts=group,
+                    waveforms=waveforms[candidates],
+                    transcripts=transcripts[candidates],
+                    scores=scores[i],
+                    chosen=chosen[i],
+                    neighbors=neighbors[i],
+                )
+            )
+        return generations

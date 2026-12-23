@@ -18,7 +18,9 @@ def main() -> int:
         pairs = PairEmbeddings.load(source)
         transcripts = {r["sample_id"]: r for r in read_jsonl(cache / f"all_{split}_transcripts.jsonl")}
         subsets = {
-            f"{direction}_{split}": [row["sample_id"] for row in read_jsonl(manifests / direction / f"{split}.jsonl")]
+            f"{direction}_{split}": [
+                row["sample_id"] for row in read_jsonl(manifests / direction / f"{split}.jsonl")
+            ]
             for direction in DIRECTIONS
         }
         if split == "train":

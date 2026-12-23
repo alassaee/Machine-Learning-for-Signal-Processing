@@ -21,7 +21,13 @@ class GenerationWriter:
         resume: bool = False,
     ):
         self.root = Path(root)
-        self.fields = {"model": model, "task": task, "dataset": dataset, "split": split, "split_file": split_file}
+        self.fields = {
+            "model": model,
+            "task": task,
+            "dataset": dataset,
+            "split": split,
+            "split_file": split_file,
+        }
         self.sample_rate = sample_rate
         self.manifest = self.root / "manifest.jsonl"
         self.records: list[dict] = read_jsonl(self.manifest) if resume and self.manifest.exists() else []

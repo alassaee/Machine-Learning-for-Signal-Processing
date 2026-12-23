@@ -26,7 +26,14 @@ class NearestNeighborPrior:
 
 
 class RegressionPrior(nn.Module):
-    def __init__(self, condition_dim: int, embed_dim: int = 512, hidden: int = 1024, blocks: int = 2, dropout: float = 0.1):
+    def __init__(
+        self,
+        condition_dim: int,
+        embed_dim: int = 512,
+        hidden: int = 1024,
+        blocks: int = 2,
+        dropout: float = 0.1,
+    ):
         super().__init__()
         self.condition = Standardizer(condition_dim)
         self.target = Standardizer(embed_dim)
@@ -123,9 +130,13 @@ class FlowPrior(nn.Module):
 
 def build_prior(kind: str, condition_dim: int, embed_dim: int, cfg) -> nn.Module:
     if kind == "regression":
-        return RegressionPrior(condition_dim, embed_dim, cfg.regression_hidden, cfg.regression_blocks, cfg.dropout)
+        return RegressionPrior(
+            condition_dim, embed_dim, cfg.regression_hidden, cfg.regression_blocks, cfg.dropout
+        )
     if kind == "flow":
-        return FlowPrior(condition_dim, embed_dim, cfg.hidden, cfg.blocks, cfg.time_dim, cfg.dropout, cfg.condition_dropout)
+        return FlowPrior(
+            condition_dim, embed_dim, cfg.hidden, cfg.blocks, cfg.time_dim, cfg.dropout, cfg.condition_dropout
+        )
     raise ValueError(f"unknown prior kind: {kind}")
 
 

@@ -25,30 +25,42 @@ def main() -> int:
     train_set, val_set = load_pair_sets(cfg, args.synthetic)
     print(f"train {len(train_set)}  val {len(val_set)}  device {device}")
 
-    c = cfg.compat
-    model = CompatibilityModel(train_set.speech.shape[1], train_set.ambience.shape[1], c.hidden, c.output_dim, c.dropout, c.temperature)
+    compat = cfg.compat
+    torch.manual_seed(cfg.train.seed)
+    model = CompatibilityModel(
+        train_set.speech.shape[1],
+        train_set.ambience.shape[1],
+        compat.hidden,
+        compat.output_dim,
+        compat.dropout,
+        compat.temperature,
+    )
     print(f"compatibility model: {count_parameters(model):,} parameters")
 
     ambience = train_set.ambience.to(device)
-    negatives = hard_negative_indices(ambience, c.hard_negatives, c.max_negative_similarity) if c.hard_negatives else None
+    negatives = (
+        hard_negative_indices(ambience, compat.hard_negatives, compat.max_negative_similarity)
+        if compat.hard_negatives
+        else None
+    )
     val_speech, val_ambience = val_set.speech.to(device), val_set.ambience.to(device)
 
     def batch_extras(batch: torch.Tensor) -> dict:
         return {"hard_negatives": ambience[negatives[batch]]} if negatives is not None else {}
 
-    t = cfg.train
+    training = cfg.train
     history = train(
         model,
         train_set,
         evaluate=lambda m: compat_metrics(m, val_speech, val_ambience),
-        select_metric=t.select_metric,
-        epochs=t.epochs,
-        batch_size=t.batch_size,
-        lr=t.lr,
-        weight_decay=t.weight_decay,
+        select_metric=training.select_metric,
+        epochs=training.epochs,
+        batch_size=training.batch_size,
+        lr=training.lr,
+        weight_decay=training.weight_decay,
         device=device,
-        eval_every=t.eval_every,
-        seed=t.seed,
+        eval_every=training.eval_every,
+        seed=training.seed,
         batch_extras=batch_extras,
     )
     model.fit_calibration(val_speech, val_ambience)
@@ -57,10 +69,14 @@ def main() -> int:
         mismatched = model.score(val_speech, val_ambience.roll(1, dims=0)).mean().item()
     print(f"calibrated score: matched {matched:.3f}  mismatched {mismatched:.3f}")
 
-    output = Path(cfg.paths.outputs) / "compat" / (args.run_name or f"f{'_synthetic' if args.synthetic else ''}")
+    output = (
+        Path(cfg.paths.outputs) / "compat" / (args.run_name or f"f{'_synthetic' if args.synthetic else ''}")
+    )
     output.mkdir(parents=True, exist_ok=True)
-    torch.save({"config": OmegaConf.to_container(c), "state_dict": model.state_dict()}, output / "model.pt")
-    best = max(history, key=lambda r: r[t.select_metric])
+    torch.save(
+        {"config": OmegaConf.to_container(compat), "state_dict": model.state_dict()}, output / "model.pt"
+    )
+    best = max(history, key=lambda r: r[training.select_metric])
     summary = {
         "synthetic": args.synthetic,
         "parameters": count_parameters(model),

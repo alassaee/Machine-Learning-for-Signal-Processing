@@ -12,22 +12,43 @@ from __future__ import annotations
 import hashlib
 import math
 from collections.abc import Callable, Mapping
+from pathlib import Path
 
 import numpy as np
 
-from cosynth.eval.io.manifest import GROUND_TRUTH_SYSTEM
+from cosynth.eval.io.manifest import GROUND_TRUTH_SYSTEM, EvalItem
 from cosynth.eval.judges.protocol import (
     ABSTAINED,
     SCORED,
+    AudioClip,
     PairwiseRequest,
     PairwiseResult,
     PointwiseRequest,
     PointwiseResult,
+    RenderedPrompt,
     ScoreMethod,
 )
 from cosynth.eval.scoring.win_rate import PairwiseVerdict
 
 Quality = Mapping[tuple[str, str], float] | Callable[[str, str, str], float]
+
+
+class SyntheticPrompts:
+    """Exercise request ordering without a SpeechAudioLM checkout or any API."""
+
+    def pointwise(self, item: EvalItem, criterion: str) -> RenderedPrompt:
+        clips = (AudioClip("input", item.input_audio), AudioClip("output", item.generated_audio))
+        return RenderedPrompt(f"Synthetic {criterion}", clips, "synthetic")
+
+    def pairwise(
+        self, *, direction: str, criterion: str, context: Path, output_a: Path, output_b: Path
+    ) -> RenderedPrompt:
+        clips = (
+            AudioClip("input", context),
+            AudioClip("output_a", output_a),
+            AudioClip("output_b", output_b),
+        )
+        return RenderedPrompt(f"Synthetic {criterion}", clips, "synthetic")
 
 
 class SyntheticJudge:
@@ -67,7 +88,9 @@ class SyntheticJudge:
     def score(self, request: PointwiseRequest) -> PointwiseResult:
         rng = self._rng("score", request.system_id, request.sample_id, request.criterion)
         if rng.random() < self.abstain_rate:
-            return PointwiseResult(None, ScoreMethod.EXPECTED_GRADE, ABSTAINED, raw_responses=("Feedback: n/a [RESULT] N/A",))
+            return PointwiseResult(
+                None, ScoreMethod.EXPECTED_GRADE, ABSTAINED, raw_responses=("Feedback: n/a [RESULT] N/A",)
+            )
         q = self.quality(request.system_id, request.sample_id, request.criterion)
         value = float(np.clip(self.offset + self.scale * q + rng.normal(0.0, self.noise_sd), 1.0, 5.0))
         return PointwiseResult(value, ScoreMethod.EXPECTED_GRADE, SCORED, text_score=int(round(value)))
@@ -85,7 +108,9 @@ class SyntheticJudge:
         else:
             p_first = 1.0 / (1.0 + math.exp(-(diff / self.pairwise_temperature + self.position_bias)))
             verdict = PairwiseVerdict.FIRST if rng.random() < p_first else PairwiseVerdict.SECOND
-        letter = {PairwiseVerdict.FIRST: "A", PairwiseVerdict.SECOND: "B", PairwiseVerdict.TIE: "TIE"}[verdict]
+        letter = {PairwiseVerdict.FIRST: "A", PairwiseVerdict.SECOND: "B", PairwiseVerdict.TIE: "TIE"}[
+            verdict
+        ]
         return PairwiseResult(verdict, SCORED, raw_response=f"Feedback: synthetic. [RESULT] {letter}")
 
     def _rng(self, *parts: str) -> np.random.Generator:

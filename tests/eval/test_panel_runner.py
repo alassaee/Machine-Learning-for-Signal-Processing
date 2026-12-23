@@ -21,13 +21,19 @@ TRUE_QUALITY = {GROUND_TRUTH_SYSTEM: 1.0, "good": 0.5, "mid": 0.0, "bad": -0.8}
 class FakePrompts:
     def pointwise(self, item, criterion):
         return RenderedPrompt(
-            f"grade {criterion}", (AudioClip("input_audio", item.input_audio), AudioClip("out", item.generated_audio)), "fake_v1"
+            f"grade {criterion}",
+            (AudioClip("input_audio", item.input_audio), AudioClip("out", item.generated_audio)),
+            "fake_v1",
         )
 
     def pairwise(self, *, direction, criterion, context, output_a, output_b):
         return RenderedPrompt(
             f"compare {criterion}",
-            (AudioClip("input_audio", context), AudioClip("output_a", output_a), AudioClip("output_b", output_b)),
+            (
+                AudioClip("input_audio", context),
+                AudioClip("output_a", output_a),
+                AudioClip("output_b", output_b),
+            ),
             "fake_pair_v1",
         )
 
@@ -41,7 +47,9 @@ def make_systems(n_samples: int, systems=TRUE_QUALITY) -> dict[str, list[EvalIte
                 system_id=system,
                 direction="s2a",
                 input_audio=Path(f"/d/speech/x{i}.wav"),
-                generated_audio=Path(f"/d/audio/x{i}.wav") if system == GROUND_TRUTH_SYSTEM else Path(f"/r/{system}/x{i}.wav"),
+                generated_audio=Path(f"/d/audio/x{i}.wav")
+                if system == GROUND_TRUTH_SYSTEM
+                else Path(f"/r/{system}/x{i}.wav"),
                 reference_audio=Path(f"/d/audio/x{i}.wav"),
             )
             for i in range(n_samples)
@@ -77,7 +85,9 @@ def test_request_counts_and_order_swap():
 def test_build_requests_rejects_mixed_directions():
     systems = make_systems(2)
     bad = systems["good"][0]
-    systems["good"][0] = EvalItem(bad.sample_id, bad.system_id, "a2s", bad.input_audio, bad.generated_audio, bad.reference_audio)
+    systems["good"][0] = EvalItem(
+        bad.sample_id, bad.system_id, "a2s", bad.input_audio, bad.generated_audio, bad.reference_audio
+    )
     with pytest.raises(ValueError, match="one direction"):
         build_requests(systems, FakePrompts(), criteria=CRITERIA)
 
@@ -127,15 +137,20 @@ def test_pooled_z_is_invariant_to_affine_rescaling_of_a_judge():
 
 
 def test_debiased_win_rate_cancels_pure_position_bias():
-    """Equal quality + strong first-slot bias: raw order rates are skewed, debiased ≈ 0.5."""
-    equal = lambda system, sample, criterion: 0.0  # noqa: E731
-    judge = SyntheticJudge("biased", equal, position_bias=2.0, seed=7)
+    def equal_quality(system, sample, criterion):
+        return 0.0
+
+    judge = SyntheticJudge("biased", equal_quality, position_bias=2.0, seed=7)
     n = 600
-    point, pair = build_requests(make_systems(n, {GROUND_TRUTH_SYSTEM: 0, "sys": 0}), FakePrompts(), criteria=("c",))
+    point, pair = build_requests(
+        make_systems(n, {GROUND_TRUTH_SYSTEM: 0, "sys": 0}), FakePrompts(), criteria=("c",)
+    )
     summary = summarize_panel(run_panel([judge], [], pair), n_bootstrap=500)
     stats = summary["per_criterion"]["c"]["pairwise"]["per_judge"]["biased"]
     p_first = 1 / (1 + np.exp(-2.0))
-    assert stats["first_slot_rate"] == pytest.approx(p_first, abs=4 * np.sqrt(p_first * (1 - p_first) / (2 * n)))
+    assert stats["first_slot_rate"] == pytest.approx(
+        p_first, abs=4 * np.sqrt(p_first * (1 - p_first) / (2 * n))
+    )
     # Per-sample debiased points have sd ≤ 0.5, so 4 SE ≤ 4 * 0.5 / sqrt(n).
     assert stats["win_rate"]["sys"]["mean"] == pytest.approx(0.5, abs=4 * 0.5 / np.sqrt(n))
     expected_consistency = 2 * p_first * (1 - p_first)
@@ -207,14 +222,25 @@ def test_overall_is_mean_over_criteria_of_panel_scores():
     per_c = {c: summary["per_criterion"][c]["panel"]["per_system"] for c in ("c1", "c2")}
     overall = summary["overall"]["panel"]["per_system"]
     for system in ("a", "b"):
-        assert overall[system]["mean"] == pytest.approx((per_c["c1"][system]["mean"] + per_c["c2"][system]["mean"]) / 2)
+        assert overall[system]["mean"] == pytest.approx(
+            (per_c["c1"][system]["mean"] + per_c["c2"][system]["mean"]) / 2
+        )
     raw = summary["overall"]["per_judge"]["j"]["per_system"]
-    assert raw["a"]["mean"] == pytest.approx(np.mean([4.0 + 0.1 * i for i in range(4)] + [1.0 + 0.1 * i for i in range(4)]))
+    assert raw["a"]["mean"] == pytest.approx(
+        np.mean([4.0 + 0.1 * i for i in range(4)] + [1.0 + 0.1 * i for i in range(4)])
+    )
 
 
 def _point(judge, system, sample, criterion, score):
     return {
-        "kind": "pointwise", "judge_id": judge, "judge_family": "f", "judge_model": "m",
-        "system_id": system, "sample_id": sample, "criterion": criterion,
-        "status": "scored", "score": score, "system_first": None,
+        "kind": "pointwise",
+        "judge_id": judge,
+        "judge_family": "f",
+        "judge_model": "m",
+        "system_id": system,
+        "sample_id": sample,
+        "criterion": criterion,
+        "status": "scored",
+        "score": score,
+        "system_first": None,
     }

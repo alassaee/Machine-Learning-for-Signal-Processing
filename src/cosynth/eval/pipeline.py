@@ -1,4 +1,4 @@
-"""Glue for the Eval-new command line: systems, judges, run metadata."""
+"""Align systems by sample, configure judges and record evaluation settings."""
 
 from __future__ import annotations
 
@@ -54,13 +54,21 @@ def load_systems(
         name: {
             item.sample_id: item
             for item in load_eval_manifest(
-                path, system_id=name, direction=direction, dataset_root=dataset_root, require_files=require_files
+                path,
+                system_id=name,
+                direction=direction,
+                dataset_root=dataset_root,
+                require_files=require_files,
             ).items
         }
         for name, path in manifests.items()
     }
     common = sorted(set.intersection(*(set(items) for items in loaded.values())))
+    if not common:
+        raise ValueError("no successful samples shared by all systems")
     if max_samples is not None:
+        if max_samples < 1:
+            raise ValueError("--max-samples must be positive")
         common = common[:max_samples]
     keep = set(common)
     dropped = {name: sorted(set(items) - keep) for name, items in loaded.items()}
@@ -71,7 +79,9 @@ def load_systems(
         for name, items in systems.items():
             for a, b in zip(first, items):
                 if a.reference_audio != b.reference_audio or a.input_audio != b.input_audio:
-                    raise ValueError(f"{name!r} disagrees with other systems on context/reference for {a.sample_id}")
+                    raise ValueError(
+                        f"{name!r} disagrees with other systems on context/reference for {a.sample_id}"
+                    )
         gt = list(ground_truth_items(first))
         if len(gt) != len(first):
             raise ValueError("some items have no reference clip; cannot add the ground-truth system")
@@ -119,8 +129,9 @@ def estimate_calls(
     """Model calls per judge, before retries and extra samples."""
     out = {}
     for name, settings in judge_settings.items():
-        per_point = int(settings.get("n_samples", 5)) if settings.get("backend", name) != "qwen3_omni" else 1
-        out[name] = n_pointwise * per_point + n_pairwise
+        backend = settings.get("backend", name)
+        per_point = 1 if backend == "qwen3_omni" else int(settings.get("n_samples", 5))
+        out[name] = 0 if backend == "synthetic" else n_pointwise * per_point + n_pairwise
     return out
 
 

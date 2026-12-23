@@ -1,12 +1,7 @@
-"""Qwen3-Omni judge returning both the paper's text grade and the expected grade.
+"""Score audio with Qwen3-Omni and retain the grade decoded after ``[RESULT]``.
 
-Decoding is greedy, exactly like SpeechAudioLM's judge, so the generated text (and its
-``[RESULT] k``) is the paper's score. In the same call the per-step logits are kept; at the
-step where the grade digit after ``[RESULT]`` is emitted, the softmax restricted to the
-tokens ``1``…``5`` gives p(k) and the expected grade Σ k p(k).
-
-The model-dependent part (:class:`Qwen3OmniJudge`) needs a GPU and has not been run in
-this repository; the token logic below is pure and unit-tested.
+At that decoding step, normalize the probabilities of digits 1–5 to compute
+the expected grade from the same generation.
 """
 
 from __future__ import annotations
@@ -35,7 +30,9 @@ from cosynth.eval.scoring.expected_grade import DEFAULT_GRADES, expected_grade
 _RESULT_BEFORE = re.compile(r"\[RESULT\][ \t]*$", flags=re.IGNORECASE)
 
 
-def grade_token_ids(encode: Callable[[str], Sequence[int]], grades: Sequence[int] = DEFAULT_GRADES) -> tuple[int, ...]:
+def grade_token_ids(
+    encode: Callable[[str], Sequence[int]], grades: Sequence[int] = DEFAULT_GRADES
+) -> tuple[int, ...]:
     """Token id of each grade digit; each grade must be a single token."""
     ids = []
     for grade in grades:
@@ -59,12 +56,17 @@ def find_grade_step(
     for step in range(len(ids) - 1, -1, -1):
         if ids[step] not in allowed:
             continue
-        if _RESULT_BEFORE.search(decode(ids[:step])) and not decode(ids[step + 1 :]).split("\n", 1)[0].strip():
+        if (
+            _RESULT_BEFORE.search(decode(ids[:step]))
+            and not decode(ids[step + 1 :]).split("\n", 1)[0].strip()
+        ):
             return step
     return None
 
 
-def grade_distribution(step_logits: Sequence[float] | np.ndarray, grade_ids: Sequence[int]) -> tuple[np.ndarray, float]:
+def grade_distribution(
+    step_logits: Sequence[float] | np.ndarray, grade_ids: Sequence[int]
+) -> tuple[np.ndarray, float]:
     """Renormalized p(grade) at one decoding step, and the probability mass on grades.
 
     ``step_logits`` covers the full vocabulary. A low mass means the model put most of
@@ -122,7 +124,7 @@ class Qwen3OmniJudge:
             return PairwiseResult(None, FAILED, raw_response=text, error=parsed.error)
         return PairwiseResult(parsed.verdict, SCORED, raw_response=text)
 
-    def _load(self) -> None:
+    def load(self) -> None:
         if self._model is not None:
             return
         import torch
@@ -142,33 +144,45 @@ class Qwen3OmniJudge:
             device_map="auto" if torch.cuda.is_available() else None,
         )
         tokenizer = self._processor.tokenizer
-        self._grade_ids = grade_token_ids(lambda s: tokenizer.encode(s, add_special_tokens=False), self.grades)
+        self._grade_ids = grade_token_ids(
+            lambda s: tokenizer.encode(s, add_special_tokens=False), self.grades
+        )
 
     def _decode(self, ids: Sequence[int]) -> str:
-        return self._processor.tokenizer.decode(list(ids), skip_special_tokens=True, clean_up_tokenization_spaces=False)
+        return self._processor.tokenizer.decode(
+            list(ids), skip_special_tokens=True, clean_up_tokenization_spaces=False
+        )
 
-    def _generate(self, prompt: RenderedPrompt, *, keep_logits: bool) -> tuple[str, list[int], list[np.ndarray] | None]:
-        self._load()
+    def _generate(
+        self, prompt: RenderedPrompt, *, keep_logits: bool
+    ) -> tuple[str, list[int], list[np.ndarray] | None]:
+        self.load()
         import torch
-        from qwen_omni_utils import process_mm_info
+
+        from cosynth.data.audio import load_mono
 
         content: list[dict[str, str]] = [{"type": "text", "text": prompt.text}]
         content.extend({"type": "audio", "audio": str(clip.path)} for clip in prompt.clips)
         conversation = [{"role": "user", "content": content}]
         chat = self._processor.apply_chat_template(conversation, add_generation_prompt=True, tokenize=False)
-        audios, images, videos = process_mm_info(conversation, use_audio_in_video=False)
+        sample_rate = self._processor.feature_extractor.sampling_rate
+        audios = [load_mono(clip.path, sample_rate).numpy() for clip in prompt.clips]
         inputs = self._processor(
-            text=chat, audio=audios, images=images, videos=videos,
-            return_tensors="pt", padding=True, use_audio_in_video=False,
+            text=chat,
+            audio=audios,
+            sampling_rate=sample_rate,
+            return_tensors="pt",
+            padding=True,
+            use_audio_in_video=False,
         ).to(self._model.device)
         for key, value in list(inputs.items()):
             if getattr(value, "is_floating_point", lambda: False)():
                 inputs[key] = value.to(self._model.dtype)
         kwargs = {
-            "max_new_tokens": self.max_tokens,
+            "thinker_max_new_tokens": self.max_tokens,
             "return_audio": False,
             "thinker_return_dict_in_generate": True,
-            "do_sample": False,
+            "thinker_do_sample": False,
         }
         if keep_logits:
             kwargs["thinker_output_logits"] = True
@@ -206,13 +220,21 @@ def pointwise_from_generation(
     step = find_grade_step(generated, decode, grade_ids)
     if step is None or logits is None or step >= len(logits):
         return PointwiseResult(
-            None, method, FAILED, text_score=parsed.score, raw_responses=(text,),
+            None,
+            method,
+            FAILED,
+            text_score=parsed.score,
+            raw_responses=(text,),
             error="grade token after [RESULT] not found in generated ids",
         )
     emitted = grades[list(grade_ids).index(int(generated[step]))]
     if emitted != parsed.score:
         return PointwiseResult(
-            None, method, FAILED, text_score=parsed.score, raw_responses=(text,),
+            None,
+            method,
+            FAILED,
+            text_score=parsed.score,
+            raw_responses=(text,),
             error=f"grade token {emitted} disagrees with parsed grade {parsed.score}",
         )
     probs, mass = grade_distribution(logits[step], grade_ids)

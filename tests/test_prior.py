@@ -43,7 +43,10 @@ def test_standardizer_round_trip():
 
 def test_samples_are_unit_vectors_with_expected_shape():
     train_set, val_set = small_sets()
-    for model in (RegressionPrior(32, 16, hidden=32, blocks=1), FlowPrior(32, 16, hidden=32, blocks=1, time_dim=16)):
+    for model in (
+        RegressionPrior(32, 16, hidden=32, blocks=1),
+        FlowPrior(32, 16, hidden=32, blocks=1, time_dim=16),
+    ):
         model.fit_normalizers(train_set.speech, train_set.ambience)
         model.eval()
         samples = model.sample(val_set.speech[:5], n_samples=3)
@@ -60,7 +63,15 @@ def test_nearest_neighbor_returns_training_ambiences():
 
 def test_build_prior_reads_config():
     cfg = OmegaConf.create(
-        {"hidden": 32, "blocks": 1, "time_dim": 16, "dropout": 0.0, "condition_dropout": 0.0, "regression_hidden": 32, "regression_blocks": 1}
+        {
+            "hidden": 32,
+            "blocks": 1,
+            "time_dim": 16,
+            "dropout": 0.0,
+            "condition_dropout": 0.0,
+            "regression_hidden": 32,
+            "regression_blocks": 1,
+        }
     )
     assert isinstance(build_prior("flow", 8, 4, cfg), FlowPrior)
     assert isinstance(build_prior("regression", 8, 4, cfg), RegressionPrior)

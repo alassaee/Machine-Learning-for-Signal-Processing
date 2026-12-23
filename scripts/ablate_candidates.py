@@ -29,7 +29,9 @@ def metrics(queries: torch.Tensor, references: torch.Tensor) -> tuple[torch.Tens
     }
 
 
-def embed_audio(claps: dict[str, ClapEmbedder], paths: list[Path], batch: int = 16) -> dict[str, torch.Tensor]:
+def embed_audio(
+    claps: dict[str, ClapEmbedder], paths: list[Path], batch: int = 16
+) -> dict[str, torch.Tensor]:
     vectors = {judge: [] for judge in claps}
     for start in range(0, len(paths), batch):
         waves = [load_mono(path, SAMPLE_RATE) for path in paths[start : start + batch]]
@@ -63,18 +65,26 @@ def main() -> int:
     picks = {"first": torch.zeros(count, dtype=torch.long)}
     picks.update({f"f@{k}": f_scores[:, :k].argmax(dim=1) for k in range(2, n + 1)})
     stored = torch.tensor([extra["chosen"] for extra in extras])
-    print(f"f@{n} from the rounded scores matches the stored choice for {(picks[f'f@{n}'] == stored).sum().item()} of {count}")
+    print(
+        f"f@{n} from the rounded scores matches the stored choice for {(picks[f'f@{n}'] == stored).sum().item()} of {count}"
+    )
     picks[f"f@{n}"] = stored
 
     reference_dir = Path(args.reference_dir or Path(cfg.paths.ttas) / "audio")
-    claps = {judge: ClapEmbedder(model_id, device) for judge, model_id in zip(JUDGES, (cfg.paths.clap_audioldm, cfg.models.clap_laion))}
+    claps = {
+        judge: ClapEmbedder(model_id, device)
+        for judge, model_id in zip(JUDGES, (cfg.paths.clap_audioldm, cfg.models.clap_laion))
+    }
     references = embed_audio(claps, [reference_dir / f"{sample_id}.wav" for sample_id in sample_ids])
     if args.task == "s2a":
-        candidates = embed_audio(claps, [generation / path for extra in extras for path in extra["candidate_files"]])
+        candidates = embed_audio(
+            claps, [generation / path for extra in extras for path in extra["candidate_files"]]
+        )
     else:
         texts = [text for extra in extras for text in extra["transcripts"]]
         candidates = {
-            judge: torch.cat([clap.embed_text(texts[i : i + 64]).cpu() for i in range(0, len(texts), 64)]) for judge, clap in claps.items()
+            judge: torch.cat([clap.embed_text(texts[i : i + 64]).cpu() for i in range(0, len(texts), 64)])
+            for judge, clap in claps.items()
         }
 
     names = [*picks, f"random@{n}", f"judge_best@{n}"]
@@ -95,17 +105,27 @@ def main() -> int:
         summary[f"random@{n}"][judge] = {key: sum(m[key] for m in fixed) / n for key in fixed[0]}
         for sample_id, value in zip(sample_ids, own_all.mean(dim=1).tolist()):
             scores[f"random@{n}"][sample_id][judge] = round(value, 4)
-    summary = {name: {j: {key: round(v, 4) for key, v in values.items()} for j, values in judges.items()} for name, judges in summary.items()}
+    summary = {
+        name: {j: {key: round(v, 4) for key, v in values.items()} for j, values in judges.items()}
+        for name, judges in summary.items()
+    }
 
     print(f"{'system':<16} {'AudioLDM CLAP':>40}   {'LAION CLAP':>40}")
     for name, judges in summary.items():
-        cells = [f"{j['similarity']:.3f}  R@1/100 {j['R@1/100']:.3f}  R@10/100 {j['R@10/100']:.3f}" for j in judges.values()]
+        cells = [
+            f"{j['similarity']:.3f}  R@1/100 {j['R@1/100']:.3f}  R@10/100 {j['R@10/100']:.3f}"
+            for j in judges.values()
+        ]
         print(f"{name:<16} {cells[0]:>40}   {cells[1]:>40}")
     print(f"f@{n} picks the judge's best candidate: {agreement}")
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(
-        json.dumps({"summary": summary, "f_picks_judge_best": agreement, "scores": scores}, indent=2, ensure_ascii=False),
+        json.dumps(
+            {"summary": summary, "f_picks_judge_best": agreement, "scores": scores},
+            indent=2,
+            ensure_ascii=False,
+        ),
         encoding="utf-8",
     )
     print(f"saved to {output}")

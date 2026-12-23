@@ -1,5 +1,3 @@
-"""Oracle tests for z-normalization and panel aggregation."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -18,7 +16,6 @@ def test_z_normalize_mean_zero_std_one():
     z = z_normalize(x)
     assert z.mean() == pytest.approx(0.0, abs=1e-12)
     assert z.std(ddof=0) == pytest.approx(1.0, abs=1e-12)
-    # Independent oracle: (x - mean) / std
     oracle = (x - x.mean()) / x.std(ddof=0)
     np.testing.assert_allclose(z, oracle)
 
@@ -31,7 +28,7 @@ def test_z_normalize_constant_is_zero():
 def test_panel_average_of_z_scores():
     judges = {
         "qwen": [1.0, 2.0, 3.0],
-        "af3": [10.0, 20.0, 30.0],  # affine of qwen → identical z
+        "af3": [10.0, 20.0, 30.0],
     }
     out = aggregate_panel(judges)
     z_q = z_normalize(judges["qwen"])
@@ -40,20 +37,17 @@ def test_panel_average_of_z_scores():
 
 
 def test_leave_one_out_drops_outlier_judge_effect():
-    # One aligned judge + one exact reverse-ranked judge.
-    # Full panel z-scores cancel to ~0; removing the reverse judge restores the
-    # aligned ranking — an observable leave-one-out effect.
+    # Opposite rankings cancel when both judges contribute.
     good = np.array([1.0, 2.0, 3.0, 4.0])
     outlier = np.array([4.0, 3.0, 2.0, 1.0])
-    full = aggregate_panel({"good": good, "out": outlier})["panel"]
-    without = leave_one_judge_out({"good": good, "out": outlier})
-    expected_rank = ranking_from_scores(z_normalize(good))
-    assert ranking_from_scores(without["out"]) == expected_rank
-    assert ranking_from_scores(full) != ranking_from_scores(without["out"])
-    # Panel without the good judge follows the outlier ranking.
-    assert ranking_from_scores(without["good"]) == ranking_from_scores(
-        z_normalize(outlier)
-    )
+    judges = {"good": good, "out": outlier}
+    full_rank = ranking_from_scores(aggregate_panel(judges)["panel"])
+    without = leave_one_judge_out(judges)
+    rank_without_outlier = ranking_from_scores(without["out"])
+
+    assert rank_without_outlier == ranking_from_scores(z_normalize(good))
+    assert full_rank != rank_without_outlier
+    assert ranking_from_scores(without["good"]) == ranking_from_scores(z_normalize(outlier))
 
 
 def test_mismatched_lengths_raise():

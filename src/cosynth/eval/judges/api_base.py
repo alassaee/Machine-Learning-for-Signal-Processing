@@ -1,12 +1,7 @@
-"""Shared machinery for hosted audio judges (Gemini, OpenAI).
+"""Request and cache audio judgments from Gemini and OpenAI.
 
-Hosted APIs do not expose p(k) for the grade token, so a pointwise score is the mean of
-``n_samples`` independent completions at ``temperature`` 1.0: each completion draws one
-grade from the model's distribution, and the sample mean estimates the same Σ k p(k) the
-local judge computes exactly. Pairwise verdicts use one completion at temperature 0.
-
-Every completion is cached on disk, keyed by model, prompt hash, audio content hashes,
-temperature and sample index, so a crashed or repeated run never pays twice.
+Individual scores average a fixed number of valid grades. Pairwise comparisons
+use the first valid verdict. Each sample has its own cache entry.
 """
 
 from __future__ import annotations
@@ -47,13 +42,19 @@ class HttpError(RuntimeError):
 
 
 class HttpTransport(Protocol):
-    def post_json(self, url: str, headers: Mapping[str, str], payload: Mapping[str, Any], timeout: float) -> dict: ...
+    def post_json(
+        self, url: str, headers: Mapping[str, str], payload: Mapping[str, Any], timeout: float
+    ) -> dict: ...
 
 
 class UrllibTransport:
-    def post_json(self, url: str, headers: Mapping[str, str], payload: Mapping[str, Any], timeout: float) -> dict:
+    def post_json(
+        self, url: str, headers: Mapping[str, str], payload: Mapping[str, Any], timeout: float
+    ) -> dict:
         data = json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(url, data=data, method="POST", headers={"Content-Type": "application/json", **headers})
+        request = urllib.request.Request(
+            url, data=data, method="POST", headers={"Content-Type": "application/json", **headers}
+        )
         try:
             with urllib.request.urlopen(request, timeout=timeout) as response:
                 return json.loads(response.read().decode("utf-8"))
@@ -183,7 +184,9 @@ class SampledApiJudge:
     def extract_text(self, response: Mapping[str, Any]) -> str:
         raise NotImplementedError
 
-    def complete(self, prompt: RenderedPrompt, *, temperature: float, sample_index: int) -> str:
+    def complete(
+        self, prompt: RenderedPrompt, *, temperature: float, sample_index: int, pairwise: bool = False
+    ) -> str:
         fields = {
             "endpoint": self.endpoint,
             "model": self.model,
@@ -193,6 +196,7 @@ class SampledApiJudge:
             "sample_index": sample_index,
             "max_output_tokens": self.max_output_tokens,
             "namespace": self.cache_namespace,
+            "pairwise": pairwise,
         }
         key = ResponseCache.key(fields)
         if self.cache is not None:
@@ -202,11 +206,17 @@ class SampledApiJudge:
         call = self.build_call(prompt, temperature=temperature)
         self.http_calls += 1
         response = post_with_retries(
-            self.transport, call.url, call.headers, call.payload,
-            max_attempts=self.max_attempts, timeout=self.timeout, sleep=self.sleep,
+            self.transport,
+            call.url,
+            call.headers,
+            call.payload,
+            max_attempts=self.max_attempts,
+            timeout=self.timeout,
+            sleep=self.sleep,
         )
         text = self.extract_text(response)
-        if self.cache is not None:
+        parsed = parse_pairwise(text) if pairwise else parse_pointwise(text)
+        if self.cache is not None and parsed.status in {PARSED, PARSE_ABSTAINED}:
             self.cache.put(key, fields, text)
         return text
 
@@ -228,7 +238,11 @@ class SampledApiJudge:
                 raw = self.complete(request.prompt, temperature=self.temperature, sample_index=index)
             except (HttpError, ValueError, KeyError) as exc:
                 errors.append(str(exc))
-                if isinstance(exc, HttpError) and exc.status is not None and exc.status not in RETRYABLE_STATUS:
+                if (
+                    isinstance(exc, HttpError)
+                    and exc.status is not None
+                    and exc.status not in RETRYABLE_STATUS
+                ):
                     break
                 continue
             raws.append(raw)
@@ -238,12 +252,18 @@ class SampledApiJudge:
             elif parsed.status == PARSE_ABSTAINED:
                 abstentions += 1
                 if abstentions > self.n_samples // 2:
-                    return PointwiseResult(None, method, ABSTAINED, samples=tuple(grades), raw_responses=tuple(raws))
+                    return PointwiseResult(
+                        None, method, ABSTAINED, samples=tuple(grades), raw_responses=tuple(raws)
+                    )
             else:
                 errors.append(parsed.error or "parse failed")
         if len(grades) < self.n_samples:
             return PointwiseResult(
-                None, method, FAILED, samples=tuple(grades), raw_responses=tuple(raws),
+                None,
+                method,
+                FAILED,
+                samples=tuple(grades),
+                raw_responses=tuple(raws),
                 error=f"{len(grades)}/{self.n_samples} valid samples; " + "; ".join(errors[-3:]),
             )
         return PointwiseResult(
@@ -258,9 +278,17 @@ class SampledApiJudge:
         last_raw, last_error = "", None
         for index in range(2):
             try:
-                raw = self.complete(request.prompt, temperature=self.pairwise_temperature, sample_index=index)
+                raw = self.complete(
+                    request.prompt, temperature=self.pairwise_temperature, sample_index=index, pairwise=True
+                )
             except (HttpError, ValueError, KeyError) as exc:
                 last_error = str(exc)
+                if (
+                    isinstance(exc, HttpError)
+                    and exc.status is not None
+                    and exc.status not in RETRYABLE_STATUS
+                ):
+                    break
                 continue
             parsed = parse_pairwise(raw)
             if parsed.status == PARSED:

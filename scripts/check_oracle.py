@@ -76,25 +76,37 @@ def main() -> int:
     parser.add_argument("--run-name", default="generated_references")
     args = parser.parse_args()
 
+    if args.n_clips < 2:
+        parser.error("--n-clips must be at least 2 to compare matched and shuffled clips")
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
+
     cfg = load_config()
     device = cfg.device if torch.cuda.is_available() else "cpu"
     output = Path(cfg.paths.outputs) / "oracle_check" / args.run_name
-    pipe = load_audioldm(cfg.models.audioldm, device)
-    audioldm_clap = ClapEmbedder(cfg.paths.clap_audioldm, device)
-    laion_clap = ClapEmbedder(cfg.models.clap_laion, device)
-
-    started = time.perf_counter()
     manifests = Path(cfg.paths.data) / "manifests"
     if args.references:
         paths = sorted(Path(args.references).glob("*.wav"))[: args.n_clips]
-        references = [load_mono(path, SAMPLE_RATE) for path in paths]
+        if len(paths) < 2:
+            parser.error("--references must contain at least two WAV files")
         sample_ids = [path.stem for path in paths]
         captions = captions_for(manifests, sample_ids)
     else:
         rows = read_jsonl(manifests / "s2a" / "val.jsonl")
-        selected = rows[:: len(rows) // args.n_clips][: args.n_clips]
+        if len(rows) < args.n_clips:
+            parser.error(f"Requested {args.n_clips} clips but validation has only {len(rows)}")
+        stride = len(rows) // args.n_clips
+        selected = rows[::stride][: args.n_clips]
         sample_ids = [row["sample_id"] for row in selected]
         captions = [row["audio_cap"] for row in selected]
+
+    pipe = load_audioldm(cfg.models.audioldm, device)
+    audioldm_clap = ClapEmbedder(cfg.paths.clap_audioldm, device)
+    laion_clap = ClapEmbedder(cfg.models.clap_laion, device)
+    started = time.perf_counter()
+    if args.references:
+        references = [load_mono(path, SAMPLE_RATE) for path in paths]
+    else:
         references = generate(pipe, args, args.seed, prompts=captions)
     output.mkdir(parents=True, exist_ok=True)
     clip_captions = captions or [None] * len(sample_ids)
@@ -136,7 +148,9 @@ def main() -> int:
     results["seconds_elapsed"] = round(time.perf_counter() - started, 1)
     results["peak_vram_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 2) if device == "cuda" else None
     (output / "results.json").write_text(json.dumps(results, indent=2), encoding="utf-8")
-    print(f"elapsed {results['seconds_elapsed']} s, peak VRAM {results['peak_vram_gb']} GB, saved to {output}")
+    print(
+        f"elapsed {results['seconds_elapsed']} s, peak VRAM {results['peak_vram_gb']} GB, saved to {output}"
+    )
     return 0
 
 

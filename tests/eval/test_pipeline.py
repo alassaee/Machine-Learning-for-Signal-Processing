@@ -47,7 +47,10 @@ def test_load_systems_keeps_common_samples_and_adds_ground_truth(tmp_path):
     assert loaded.dropped == {"sys_a": ["s1"], "sys_b": ["s4"]}
     gt = loaded.systems[GROUND_TRUTH_SYSTEM]
     assert all(item.generated_audio == root / "audio" / f"{item.sample_id}.wav" for item in gt)
-    assert [i.sample_id for i in load_systems(manifests, direction="s2a", dataset_root=root, max_samples=1).systems["sys_a"]] == ["s2"]
+    assert [
+        i.sample_id
+        for i in load_systems(manifests, direction="s2a", dataset_root=root, max_samples=1).systems["sys_a"]
+    ] == ["s2"]
 
 
 def test_estimate_calls():
@@ -65,10 +68,29 @@ def test_eval_new_dry_run_end_to_end(tmp_path):
         pytest.skip("SpeechAudioLM checkout not found")
     manifests, root = _two_systems(tmp_path, ["s1", "s2", "s3"], ["s1", "s2", "s3"])
     proc = subprocess.run(
-        [sys.executable, "scripts/eval_new.py", "run", "--direction", "s2a", "--dataset-root", str(root),
-         "--system", f"sys_a={manifests['sys_a']}", "--system", f"sys_b={manifests['sys_b']}",
-         "--out", str(tmp_path / "out"), "--speechaudiolm-root", str(speechaudiolm_root()), "--dry-run"],
-        cwd=REPO_ROOT, capture_output=True, text=True, env=_env(), timeout=120,
+        [
+            sys.executable,
+            "scripts/eval_new.py",
+            "run",
+            "--direction",
+            "s2a",
+            "--dataset-root",
+            str(root),
+            "--system",
+            f"sys_a={manifests['sys_a']}",
+            "--system",
+            f"sys_b={manifests['sys_b']}",
+            "--out",
+            str(tmp_path / "out"),
+            "--speechaudiolm-root",
+            str(speechaudiolm_root()),
+            "--dry-run",
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        env=_env(),
+        timeout=120,
     )
     assert proc.returncode == 0, proc.stderr
     # 3 systems (incl. ground truth) x 3 samples x 5 criteria; pairwise: 2 systems x 3 x 5 x 2 orders.
@@ -84,13 +106,34 @@ def test_eval_paper_plan_prints_one_command_per_metric(tmp_path):
         pytest.skip("SpeechAudioLM checkout not found")
     manifests, _ = _two_systems(tmp_path, ["s1"], ["s1"])
     proc = subprocess.run(
-        [sys.executable, "scripts/eval_paper.py", "plan", "--direction", "s2a", "--evaluated-run-id", "r1",
-         "--system", f"sys_a={manifests['sys_a']}", "--output-root", str(tmp_path / "paper"),
-         "--speechaudiolm-root", str(root)],
-        cwd=REPO_ROOT, capture_output=True, text=True, env=_env(), timeout=60,
+        [
+            sys.executable,
+            "scripts/eval_paper.py",
+            "plan",
+            "--direction",
+            "s2a",
+            "--evaluated-run-id",
+            "r1",
+            "--system",
+            f"sys_a={manifests['sys_a']}",
+            "--output-root",
+            str(tmp_path / "paper"),
+            "--speechaudiolm-root",
+            str(root),
+        ],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        env=_env(),
+        timeout=60,
     )
     assert proc.returncode == 0, proc.stderr
     lines = proc.stdout.strip().splitlines()
-    assert [line.split("--metrics ")[1].split()[0] for line in lines] == ["fad", "kad", "inception_score", "geval_audio_plausibility"]
+    assert [line.split("--metrics ")[1].split()[0] for line in lines] == [
+        "fad",
+        "kad",
+        "inception_score",
+        "geval_audio_plausibility",
+    ]
     caps = json.loads((tmp_path / "paper" / "model_capabilities.json").read_text())
     assert "sys_a" in caps["models"]

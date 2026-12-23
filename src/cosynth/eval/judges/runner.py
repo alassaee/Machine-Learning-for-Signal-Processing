@@ -16,7 +16,9 @@ from typing import Protocol
 
 from cosynth.eval.io.manifest import GROUND_TRUTH_SYSTEM, EvalItem
 from cosynth.eval.judges.protocol import (
+    ABSTAINED,
     FAILED,
+    SCORED,
     JudgeBackend,
     PairwiseRequest,
     PairwiseResult,
@@ -24,6 +26,7 @@ from cosynth.eval.judges.protocol import (
     PointwiseResult,
     RenderedPrompt,
     ScoreMethod,
+    checked_record,
 )
 
 RECORD_SCHEMA_VERSION = 1
@@ -60,7 +63,11 @@ def build_requests(
             for criterion in criteria:
                 pointwise_requests.append(
                     PointwiseRequest(
-                        system_id, item.sample_id, item.direction, criterion, prompts.pointwise(item, criterion)
+                        system_id,
+                        item.sample_id,
+                        item.direction,
+                        criterion,
+                        prompts.pointwise(item, criterion),
                     )
                 )
             if not pairwise or system_id == reference_system or item.reference_audio is None:
@@ -80,7 +87,9 @@ def build_requests(
                         output_b=second,
                     )
                     pairwise_requests.append(
-                        PairwiseRequest(system_id, item.sample_id, item.direction, criterion, prompt, system_first)
+                        PairwiseRequest(
+                            system_id, item.sample_id, item.direction, criterion, prompt, system_first
+                        )
                     )
     return pointwise_requests, pairwise_requests
 
@@ -95,7 +104,8 @@ def run_panel(
 ) -> list[dict]:
     """Ask every judge every request; return all records (previous + new).
 
-    A judge exception becomes a ``failed`` record instead of aborting the run.
+    A judge exception becomes a ``failed`` record. On resume only failed requests
+    are retried. The log retains every attempt; consumers see one record per key.
     """
     ids = [judge.judge_id for judge in judges]
     if len(set(ids)) != len(ids):
@@ -104,8 +114,8 @@ def run_panel(
     pairwise_list = list(pairwise_requests)
 
     path = Path(output_path) if output_path is not None else None
-    records = read_judgments(path) if path is not None and path.exists() else []
-    done = {record_key(r) for r in records}
+    previous = read_judgments(path) if path is not None and path.exists() else []
+    records = {record_key(r): r for r in previous}
 
     total = len(judges) * (len(pointwise_list) + len(pairwise_list))
     count = 0
@@ -115,35 +125,50 @@ def run_panel(
         handle = path.open("a", encoding="utf-8")
     try:
         for judge in judges:
+            prepare = getattr(judge, "load", None)
             for request in [*pointwise_list, *pairwise_list]:
                 count += 1
                 kind = "pointwise" if isinstance(request, PointwiseRequest) else "pairwise"
                 key = _key(kind, judge.judge_id, request)
-                if key in done:
-                    continue
-                record = _judge_one(judge, request, kind)
-                records.append(record)
-                done.add(key)
-                if handle is not None:
-                    handle.write(json.dumps(record, sort_keys=True) + "\n")
-                    handle.flush()
+                old = records.get(key)
+                if old and (
+                    old["judge_model"] != judge.model or old["prompt_sha256"] != request.prompt.sha256
+                ):
+                    raise ValueError("Model or prompt changed. Use a fresh output directory.")
+                if not old or old["status"] not in (SCORED, ABSTAINED):
+                    if prepare is not None:
+                        # Fail once on unavailable weights, before scoring any requests.
+                        prepare()
+                        prepare = None
+                    record = _judge_one(judge, request, kind)
+                    records[key] = record
+                    if handle is not None:
+                        handle.write(json.dumps(record, sort_keys=True) + "\n")
+                        handle.flush()
                 if progress is not None:
                     progress(count, total)
     finally:
         if handle is not None:
             handle.close()
-    return records
+    return list(records.values())
 
 
 def read_judgments(path: str | Path) -> list[dict]:
+    """Last attempt per request. Failed attempts remain in the raw JSONL for auditing."""
+    latest = {}
     with Path(path).open("r", encoding="utf-8") as handle:
-        return [json.loads(line) for line in handle if line.strip()]
+        for line in handle:
+            if line.strip():
+                record = checked_record(json.loads(line))
+                latest[record_key(record)] = record
+    return list(latest.values())
 
 
 def record_key(record: Mapping) -> tuple:
     return (
         record["kind"],
         record["judge_id"],
+        record["direction"],
         record["system_id"],
         record["sample_id"],
         record["criterion"],
@@ -153,7 +178,15 @@ def record_key(record: Mapping) -> tuple:
 
 def _key(kind: str, judge_id: str, request: PointwiseRequest | PairwiseRequest) -> tuple:
     system_first = request.system_first if isinstance(request, PairwiseRequest) else None
-    return (kind, judge_id, request.system_id, request.sample_id, request.criterion, system_first)
+    return (
+        kind,
+        judge_id,
+        request.direction,
+        request.system_id,
+        request.sample_id,
+        request.criterion,
+        system_first,
+    )
 
 
 def _judge_one(judge: JudgeBackend, request: PointwiseRequest | PairwiseRequest, kind: str) -> dict:
@@ -174,7 +207,7 @@ def _judge_one(judge: JudgeBackend, request: PointwiseRequest | PairwiseRequest,
     }
     try:
         result = judge.score(request) if kind == "pointwise" else judge.compare(request)
-    except Exception as exc:  # noqa: BLE001 - recorded, the run continues
+    except Exception as exc:
         result = (
             PointwiseResult(None, ScoreMethod.EXPECTED_GRADE, FAILED, error=f"{type(exc).__name__}: {exc}")
             if kind == "pointwise"
@@ -182,7 +215,7 @@ def _judge_one(judge: JudgeBackend, request: PointwiseRequest | PairwiseRequest,
         )
     base["seconds"] = round(time.perf_counter() - started, 4)
     base.update(_result_fields(result))
-    return base
+    return dict(checked_record(base))
 
 
 def _result_fields(result: PointwiseResult | PairwiseResult) -> dict:

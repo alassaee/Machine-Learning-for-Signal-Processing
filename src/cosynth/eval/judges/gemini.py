@@ -36,11 +36,10 @@ class GeminiJudge(SampledApiJudge):
         for index, clip in enumerate(prompt.clips, start=1):
             parts.append({"text": f"Clip {index}:"})
             parts.append({"inlineData": {"mimeType": "audio/wav", "data": wav_base64(clip.path)}})
-        generation_config: dict[str, Any] = {
-            "temperature": temperature,
-            "maxOutputTokens": self.max_output_tokens,
-            "candidateCount": 1,
-        }
+        generation_config: dict[str, Any] = {"maxOutputTokens": self.max_output_tokens}
+        # Gemini 3+ does not accept candidateCount and manages sampling internally.
+        if not self.model.startswith("gemini-3"):
+            generation_config.update(temperature=temperature, candidateCount=1)
         if self.thinking_budget is not None:
             generation_config["thinkingConfig"] = {"thinkingBudget": self.thinking_budget}
         return HttpCall(

@@ -8,15 +8,26 @@ from cosynth.eval.compare import anchor_agreement, compare_systems, panel_column
 
 
 def _record(sample, criterion, text, expected, judge="qwen3_omni", system="sys"):
-    return {"kind": "pointwise", "judge_id": judge, "system_id": system, "sample_id": sample,
-            "criterion": criterion, "text_score": text, "score": expected, "status": "scored"}
+    return {
+        "kind": "pointwise",
+        "judge_id": judge,
+        "system_id": system,
+        "sample_id": sample,
+        "criterion": criterion,
+        "text_score": text,
+        "score": expected,
+        "status": "scored",
+    }
 
 
 def test_anchor_agreement_exact_and_partial():
     paper = {"a": {"sp": 4}, "b": {"sp": 2}, "c": {"sp": 5}, "d": {"sp": 3}, "e": {"sp": None}}
     records = [
-        _record("a", "sp", 4, 3.9), _record("b", "sp", 2, 2.2), _record("c", "sp", 5, 4.7),
-        _record("d", "sp", 4, 3.6), _record("e", "sp", 3, 3.0),
+        _record("a", "sp", 4, 3.9),
+        _record("b", "sp", 2, 2.2),
+        _record("c", "sp", 5, 4.7),
+        _record("d", "sp", 4, 3.6),
+        _record("e", "sp", 3, 3.0),
         _record("a", "sp", 1, 1.0, judge="gemini"),  # other judges are ignored
     ]
     out = anchor_agreement(paper, records, judge_id="qwen3_omni", system_id="sys")["sp"]
@@ -46,9 +57,11 @@ def test_compare_needs_three_systems_for_tau():
 
 
 def test_panel_columns_flatten_summary():
-    summary = {"overall": {
-        "panel": {"per_system": {"a": {"mean": 0.5}, "b": {"mean": -0.5}}},
-        "per_judge": {"qwen3_omni": {"per_system": {"a": {"mean": 4.1}, "b": None}}},
-        "pairwise_panel": None,
-    }}
+    summary = {
+        "overall": {
+            "panel": {"per_system": {"a": {"mean": 0.5}, "b": {"mean": -0.5}}},
+            "per_judge": {"qwen3_omni": {"per_system": {"a": {"mean": 4.1}, "b": None}}},
+            "pairwise_panel": None,
+        }
+    }
     assert panel_columns(summary) == {"new.panel_z": {"a": 0.5, "b": -0.5}, "new.qwen3_omni": {"a": 4.1}}

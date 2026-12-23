@@ -1,16 +1,10 @@
-"""Does a judge measure what it claims, and how much do its scores move on a re-run?
-
-* Probe sensitivity: score a deliberately broken version of each item (mismatched
-  context, added noise, ...) and test, paired by sample, whether the judge penalizes it.
-* Test–retest: score the same items twice and turn the differences into the judge's
-  per-item noise and the smallest mean difference distinguishable from that noise.
-* Probe builders that need no model: mismatched pairing and additive-noise degradation.
-"""
+"""Measure judge repeatability and sensitivity to noise or mismatched context."""
 
 from __future__ import annotations
 
 import math
 import wave
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -111,12 +105,22 @@ def mismatched_items(items: Sequence[EvalItem], *, seed: int = 0) -> tuple[EvalI
         raise ValueError("need at least two items to mismatch")
     rng = np.random.default_rng(seed)
     contexts = [item.input_audio for item in items]
-    if len(set(contexts)) < 2:
+    counts = Counter(contexts)
+    if len(counts) < 2:
         raise ValueError("all items share the same context clip")
-    while True:
+    # Each occurrence needs a distinct position occupied by a different clip.
+    largest_group = max(counts.values())
+    if largest_group > n // 2:
+        raise ValueError("cannot mismatch items when one context clip occurs more than half the time")
+    for _ in range(64):
         perm = rng.permutation(n)
         if all(contexts[perm[i]] != contexts[i] for i in range(n)):
             break
+    else:
+        # Repeated contexts can make rejection sampling impractical. Group equal
+        # clips and rotate by the longest group so no clip overlaps its own group.
+        grouped = sorted(rng.permutation(n), key=contexts.__getitem__)
+        perm[grouped] = np.roll(grouped, largest_group)
     return tuple(
         replace(item, system_id=f"{item.system_id}+mismatched", input_audio=contexts[perm[i]])
         for i, item in enumerate(items)

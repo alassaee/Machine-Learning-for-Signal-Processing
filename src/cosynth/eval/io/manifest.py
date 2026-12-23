@@ -1,7 +1,7 @@
 """Read generation manifests into evaluation items.
 
-Accepts the schema-v1 JSONL written by SALM-model's ``scripts/export_eval_manifest.py``
-and by the SpeechAudioLM baselines. Only the fields the evaluators need are read.
+Accepts SALM schema-v1, exported SpeechAudioLM records and native cosynth
+generation manifests. Only the fields the evaluators need are read.
 
 Field roles follow SpeechAudioLM's ``evaluation/runner.py``:
 
@@ -144,14 +144,19 @@ def load_eval_manifest(
 def ground_truth_items(items: Iterable[EvalItem]) -> tuple[EvalItem, ...]:
     """Re-label each item's ground truth as the output of a ``ground_truth`` system."""
     return tuple(
-        replace(item, system_id=GROUND_TRUTH_SYSTEM, generated_audio=item.reference_audio)
+        replace(
+            item,
+            system_id=GROUND_TRUTH_SYSTEM,
+            generated_audio=item.reference_audio,
+            generated_text=item.speech_text if item.direction == "a2s" else None,
+        )
         for item in items
         if item.reference_audio is not None
     )
 
 
 def _iter_rows(path: Path, errors: list[RowProblem]) -> Iterable[tuple[int, dict]]:
-    with path.open("r", encoding="utf-8") as handle:
+    with path.open("r", encoding="utf-8-sig") as handle:
         for line_no, line in enumerate(handle, start=1):
             if not line.strip():
                 continue
@@ -186,8 +191,17 @@ def _row_to_item(
     if resolved_direction is None:
         raise ManifestError("direction is neither in the row (direction/stage) nor given")
 
-    source = row.get("input")
+    source = row.get("input", row.get("source"))
     output = row.get("output")
+    if source == "cosynth":
+        # GenerationWriter stores only the context path. TTAS pairs share a
+        # basename, e.g. audio/x.wav and speech/x.wav, rooted in dataset_root.
+        context, reference = _ROLE_FIELDS[resolved_direction]
+        if row.get("prompt_field") != context or not isinstance(row.get("prompt"), str):
+            raise ManifestError(f"expected cosynth prompt_field={context}")
+        source = {context: row["prompt"], reference: f"{reference.removesuffix('_file')}/{sample_id}.wav"}
+    if output is None and "output_file" in row:
+        output = {"file": row["output_file"]}
     if not isinstance(source, dict):
         raise ManifestError("missing input object")
     if not isinstance(output, dict):
@@ -228,18 +242,29 @@ def _row_to_item(
         reference_audio=reference_audio,
         speech_text=_text(source, ("speech_text",)),
         audio_caption=_text(source, ("audio_cap", "audio_caption")),
-        generated_text=_text(output, _OUTPUT_TEXT_KEYS),
+        generated_text=_text(output, _OUTPUT_TEXT_KEYS) or _chosen_text(row, resolved_direction),
     )
 
 
-def _row_direction(row: dict) -> str | None:
-    direction = row.get("direction")
-    if direction in DIRECTIONS:
-        return direction
-    stage = row.get("stage")
-    if isinstance(stage, str):
-        return _STAGE_TO_DIRECTION.get(stage.lower())
+def _chosen_text(row: dict, direction: str) -> str | None:
+    """Intended words of the chosen utterance, never the ASR measurement or reference."""
+    extra = row.get("model_extra")
+    if direction == "a2s" and isinstance(extra, dict):
+        texts, idx = extra.get("texts"), extra.get("chosen")
+        if isinstance(texts, list) and type(idx) is int and 0 <= idx < len(texts):
+            return _text({"text": texts[idx]}, ("text",))
     return None
+
+
+def _row_direction(row: dict) -> str | None:
+    directions = {
+        _STAGE_TO_DIRECTION[field.lower()]
+        for field in (row.get("direction"), row.get("stage"), row.get("task"))
+        if isinstance(field, str) and field.lower() in _STAGE_TO_DIRECTION
+    }
+    if len(directions) > 1:
+        raise ManifestError("conflicting row direction, stage or task")
+    return next(iter(directions), None)
 
 
 def _resolve(value: str, *, base: Path) -> Path:

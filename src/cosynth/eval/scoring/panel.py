@@ -1,8 +1,4 @@
-"""Multi-judge panel aggregation with per-judge z-normalization.
-
-Proposal §4: z-normalize each judge's scores before averaging, and check whether
-system rankings survive leave-one-judge-out.
-"""
+"""Average standardized scores and check rankings with each judge left out."""
 
 from __future__ import annotations
 
@@ -17,10 +13,7 @@ def z_normalize(
     ddof: int = 0,
     eps: float = 1e-12,
 ) -> np.ndarray:
-    """Return (x - mean) / std over the last axis values flattened as a vector.
-
-    Constant vectors become all zeros (std treated as 0).
-    """
+    """Standardize across all entries, returning zeros for nearly constant scores."""
     x = np.asarray(scores, dtype=np.float64)
     if x.size == 0:
         raise ValueError("scores must be non-empty")

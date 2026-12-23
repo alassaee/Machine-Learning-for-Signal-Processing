@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import wave
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -86,6 +87,29 @@ def test_mismatched_items_is_a_derangement(n):
     assert all(p.input_audio != i.input_audio for p, i in zip(probes, items))
     assert all(p.generated_audio == i.generated_audio for p, i in zip(probes, items))
     assert probes == mismatched_items(items, seed=n)
+
+
+def test_mismatched_items_handles_large_repeated_groups():
+    items = _items(100)
+    two_contexts = [replace(item, input_audio=items[i % 2].input_audio) for i, item in enumerate(items)]
+    probes = mismatched_items(two_contexts, seed=12)
+    assert sorted(p.input_audio for p in probes) == sorted(i.input_audio for i in two_contexts)
+    assert all(probe.input_audio != item.input_audio for probe, item in zip(probes, two_contexts))
+    assert probes == mismatched_items(two_contexts, seed=12)
+
+
+def test_mismatched_items_rejects_a_majority_context():
+    items = _items(3)
+    items[1] = replace(items[1], input_audio=items[0].input_audio)
+    with pytest.raises(ValueError, match="more than half"):
+        mismatched_items(items)
+
+
+def test_mismatched_items_allows_a_context_shared_by_half():
+    items = _items(4)
+    items[1] = replace(items[1], input_audio=items[0].input_audio)
+    probes = mismatched_items(items)
+    assert all(probe.input_audio != item.input_audio for probe, item in zip(probes, items))
 
 
 @pytest.mark.parametrize("snr_db", [0.0, 10.0, 25.0])

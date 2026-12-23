@@ -76,12 +76,18 @@ def test_pairwise_text_does_not_reveal_which_output_is_which(prompts):
     item = _item("a2s")
     for criterion in PAPER_CRITERIA["a2s"]:
         sys_first = prompts.pairwise(
-            direction="a2s", criterion=criterion, context=item.input_audio,
-            output_a=item.generated_audio, output_b=item.reference_audio,
+            direction="a2s",
+            criterion=criterion,
+            context=item.input_audio,
+            output_a=item.generated_audio,
+            output_b=item.reference_audio,
         )
         ref_first = prompts.pairwise(
-            direction="a2s", criterion=criterion, context=item.input_audio,
-            output_a=item.reference_audio, output_b=item.generated_audio,
+            direction="a2s",
+            criterion=criterion,
+            context=item.input_audio,
+            output_a=item.reference_audio,
+            output_b=item.generated_audio,
         )
         assert sys_first.text == ref_first.text
         assert sys_first.version == PAIRWISE_PROMPT_VERSION
@@ -93,8 +99,11 @@ def test_pairwise_text_does_not_reveal_which_output_is_which(prompts):
 def test_pairwise_clip_layout_matches_description(prompts):
     item = _item("s2a")
     context = prompts.pairwise(
-        direction="s2a", criterion="scenario_plausibility", context=item.input_audio,
-        output_a=item.generated_audio, output_b=item.reference_audio,
+        direction="s2a",
+        criterion="scenario_plausibility",
+        context=item.input_audio,
+        output_a=item.generated_audio,
+        output_b=item.reference_audio,
     )
     assert [c.role for c in context.clips] == ["input_audio", "output_a", "output_b"]
     described = re.findall(r"^Clip (\d) - (.+)$", context.text, flags=re.MULTILINE)
@@ -103,8 +112,11 @@ def test_pairwise_clip_layout_matches_description(prompts):
     assert "where it says Clip 2 it means the output being assessed" in context.text
 
     quality = prompts.pairwise(
-        direction="s2a", criterion="perceptual_audio_quality", context=item.input_audio,
-        output_a=item.generated_audio, output_b=item.reference_audio,
+        direction="s2a",
+        criterion="perceptual_audio_quality",
+        context=item.input_audio,
+        output_a=item.generated_audio,
+        output_b=item.reference_audio,
     )
     assert [c.role for c in quality.clips] == ["output_a", "output_b"]
     assert "Clip 1 - Output A" in quality.text
@@ -112,12 +124,18 @@ def test_pairwise_clip_layout_matches_description(prompts):
 
 def test_pairwise_prompt_embeds_paper_rubric_and_answer_format(prompts):
     record = prompts._module.build_prompt_record(
-        variant="plausibility", direction="speech_to_audio", criterion="controlled_detail",
-        generated_audio_file="g.wav", source_audio_file="c.wav",
+        variant="plausibility",
+        direction="speech_to_audio",
+        criterion="controlled_detail",
+        generated_audio_file="g.wav",
+        source_audio_file="c.wav",
     )
     prompt = prompts.pairwise(
-        direction="s2a", criterion="controlled_detail", context=Path("c.wav"),
-        output_a=Path("a.wav"), output_b=Path("b.wav"),
+        direction="s2a",
+        criterion="controlled_detail",
+        context=Path("c.wav"),
+        output_a=Path("a.wav"),
+        output_b=Path("b.wav"),
     )
     assert record["rendered_rubric"] in prompt.text
     assert "[RESULT] (A, B, or TIE)" in prompt.text

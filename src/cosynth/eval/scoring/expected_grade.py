@@ -1,8 +1,4 @@
-"""Expected G-Eval grade from token probabilities or repeated samples.
-
-Proposal §4: use E[score] = Σ_k k p(k) when the judge exposes class
-probabilities; otherwise average a fixed number of independent samples.
-"""
+"""Expected G-Eval grade from token probabilities or repeated samples."""
 
 from __future__ import annotations
 

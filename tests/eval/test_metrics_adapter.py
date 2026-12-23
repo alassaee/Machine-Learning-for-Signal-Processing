@@ -27,9 +27,15 @@ from tests.eval.conftest import speechaudiolm_root
 
 def test_command_shape(tmp_path):
     cmd = evaluate_command(
-        speechaudiolm_root=tmp_path, system_id="salm_v1", direction="a2s", manifest=tmp_path / "m.jsonl",
-        evaluated_run_id="run7", metric=PAPER_JUDGE_METRIC, output_root=tmp_path / "evals",
-        criteria=("scenario_plausibility",), max_samples=10,
+        speechaudiolm_root=tmp_path,
+        system_id="salm_v1",
+        direction="a2s",
+        manifest=tmp_path / "m.jsonl",
+        evaluated_run_id="run7",
+        metric=PAPER_JUDGE_METRIC,
+        output_root=tmp_path / "evals",
+        criteria=("scenario_plausibility",),
+        max_samples=10,
     )
     argv = list(cmd.argv)
     assert argv[:2] == ["python", "evaluate.py"]
@@ -38,8 +44,14 @@ def test_command_shape(tmp_path):
     assert cmd.cwd == tmp_path.resolve()
     with pytest.raises(ValueError, match="G-Eval"):
         evaluate_command(
-            speechaudiolm_root=tmp_path, system_id="s", direction="s2a", manifest="m", evaluated_run_id="r",
-            metric="fad", output_root="o", criteria=("x",),
+            speechaudiolm_root=tmp_path,
+            system_id="s",
+            direction="s2a",
+            manifest="m",
+            evaluated_run_id="r",
+            metric="fad",
+            output_root="o",
+            criteria=("x",),
         )
 
 
@@ -55,27 +67,45 @@ def test_read_summary_and_manifests(tmp_path):
         "status": "success",
         "metric": {"metric_id": "utmos", "level": "sample", "higher_is_better": True},
         "samples": {"total": 3, "successful": 2},
-        "scores": {"primary": {"name": "utmos", "value": 3.21, "aggregation": "mean", "higher_is_better": True},
-                   "statistics": {"mean": 3.21, "count": 2}},
+        "scores": {
+            "primary": {"name": "utmos", "value": 3.21, "aggregation": "mean", "higher_is_better": True},
+            "statistics": {"mean": 3.21, "count": 2},
+        },
     }
     (tmp_path / "summary.json").write_text(json.dumps(summary))
     parsed = read_summary(tmp_path / "summary.json")
     assert (parsed.metric_id, parsed.value, parsed.higher_is_better) == ("utmos", 3.21, True)
 
     rows = [
-        {"sample_id": "a", "status": "success", "output": {"score": 4.0, "details": {"criteria": {
-            "scenario_plausibility": {"score": 4, "status": "success"}, "controlled_detail": {"score": None}}}}},
+        {
+            "sample_id": "a",
+            "status": "success",
+            "output": {
+                "score": 4.0,
+                "details": {
+                    "criteria": {
+                        "scenario_plausibility": {"score": 4, "status": "success"},
+                        "controlled_detail": {"score": None},
+                    }
+                },
+            },
+        },
         {"sample_id": "b", "status": "error", "output": {"score": None}},
     ]
     (tmp_path / "manifest.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
     assert read_sample_scores(tmp_path / "manifest.jsonl") == {"a": 4.0}
-    assert read_geval_criteria(tmp_path / "manifest.jsonl")["a"] == {"scenario_plausibility": 4.0, "controlled_detail": None}
+    assert read_geval_criteria(tmp_path / "manifest.jsonl")["a"] == {
+        "scenario_plausibility": 4.0,
+        "controlled_detail": None,
+    }
 
 
 def test_capabilities_copy_keeps_existing_models(tmp_path):
     root = tmp_path / "sal"
     (root / "configs").mkdir(parents=True)
-    (root / "configs" / "model_capabilities.json").write_text(json.dumps({"models": {"audiogen": {"tasks": ["T2A"]}}}))
+    (root / "configs" / "model_capabilities.json").write_text(
+        json.dumps({"models": {"audiogen": {"tasks": ["T2A"]}}})
+    )
     out = write_capabilities_config(root, ["salm_v1", "audiogen"], tmp_path / "caps.json")
     models = json.loads(out.read_text())["models"]
     assert models["salm_v1"]["tasks"] == ["A2S", "S2A"]
@@ -91,12 +121,20 @@ def test_real_cli_accepts_command_and_layout_matches_reader(tmp_path, dataset):
     caps = write_capabilities_config(root, ["salm_probe"], tmp_path / "caps.json")
     output_root = tmp_path / "evals"
     cmd = evaluate_command(
-        speechaudiolm_root=root, system_id="salm_probe", direction="s2a", manifest=manifest,
-        evaluated_run_id="run1", metric=PAPER_JUDGE_METRIC, output_root=output_root,
-        capabilities_config=caps, python=sys.executable,
+        speechaudiolm_root=root,
+        system_id="salm_probe",
+        direction="s2a",
+        manifest=manifest,
+        evaluated_run_id="run1",
+        metric=PAPER_JUDGE_METRIC,
+        output_root=output_root,
+        capabilities_config=caps,
+        python=sys.executable,
     )
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(p for p in sys.path if p)}
-    proc = subprocess.run([*cmd.argv, "--dry-run"], cwd=cmd.cwd, capture_output=True, text=True, env=env, timeout=120)
+    proc = subprocess.run(
+        [*cmd.argv, "--dry-run"], cwd=cmd.cwd, capture_output=True, text=True, env=env, timeout=120
+    )
     if proc.returncode != 0 and "No module named" in proc.stderr:
         pytest.skip(f"SpeechAudioLM dependencies missing: {proc.stderr.strip().splitlines()[-1]}")
     assert proc.returncode == 0, proc.stderr
@@ -106,9 +144,9 @@ def test_real_cli_accepts_command_and_layout_matches_reader(tmp_path, dataset):
     planned = Path(plan["output_dir"])
     planned.mkdir(parents=True)
     (planned / "summary.json").write_text("{}")
-    assert find_summaries(output_root, direction="s2a", system_id="salm_probe", metric=PAPER_JUDGE_METRIC) == [
-        planned / "summary.json"
-    ]
+    assert find_summaries(
+        output_root, direction="s2a", system_id="salm_probe", metric=PAPER_JUDGE_METRIC
+    ) == [planned / "summary.json"]
 
 
 def test_nearest_neighbour_against_brute_force():
@@ -117,7 +155,10 @@ def test_nearest_neighbour_against_brute_force():
     generated = rng.normal(size=(50, 16))
     generated[:5] = bank[[3, 10, 500, 999, 0]] * 2.5  # exact copies up to scale
     result = nearest_neighbour_distance(generated, bank, chunk_size=97)
-    unit = lambda x: x / np.linalg.norm(x, axis=1, keepdims=True)  # noqa: E731
+
+    def unit(x):
+        return x / np.linalg.norm(x, axis=1, keepdims=True)
+
     sims = unit(generated) @ unit(bank).T
     np.testing.assert_allclose(result.distance, 1 - sims.max(axis=1), atol=1e-5)
     np.testing.assert_array_equal(result.index, sims.argmax(axis=1))

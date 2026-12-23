@@ -1,0 +1,5 @@
+# Overlay loaded after listening.yaml only for the new listening study.
+listening:
+  port: 8770
+  ratings: ${paths.outputs}/listening_ridge/ratings.jsonl
+  ridge_choices: outputs/local_pilot/selector

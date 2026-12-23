@@ -3,6 +3,7 @@ import torch.nn.functional as F
 
 
 def ranks(queries: torch.Tensor, keys: torch.Tensor) -> torch.Tensor:
+    """Rank each query's matching row, counting only strictly closer keys ahead."""
     similarity = F.normalize(queries, dim=-1) @ F.normalize(keys, dim=-1).T
     return (similarity > similarity.diagonal().unsqueeze(1)).sum(dim=1) + 1
 
@@ -29,10 +30,13 @@ def recall_among_candidates(
 def nearest_cosine(vectors: torch.Tensor, bank: torch.Tensor, chunk: int = 4096) -> torch.Tensor:
     bank = F.normalize(bank, dim=-1)
     vectors = F.normalize(vectors, dim=-1)
-    return torch.cat([(vectors[i : i + chunk] @ bank.T).max(dim=1).values for i in range(0, len(vectors), chunk)])
+    return torch.cat(
+        [(vectors[i : i + chunk] @ bank.T).max(dim=1).values for i in range(0, len(vectors), chunk)]
+    )
 
 
 def prior_metrics(samples: torch.Tensor, targets: torch.Tensor, bank: torch.Tensor) -> dict[str, float]:
+    """Use the first draw for recall and all draws for similarity and diversity."""
     targets = F.normalize(targets, dim=-1)
     cosine = (samples * targets[:, None]).sum(dim=-1)
     metrics = {

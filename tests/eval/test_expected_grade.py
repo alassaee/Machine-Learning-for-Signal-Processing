@@ -1,5 +1,3 @@
-"""Oracle tests for expected-grade scoring (independent of module internals)."""
-
 from __future__ import annotations
 
 import math
@@ -29,12 +27,10 @@ def test_point_mass_on_one():
 
 
 def test_uniform_is_three():
-    # Independent: mean of {1,2,3,4,5} under uniform = 3.
     assert expected_grade([0.2] * 5) == pytest.approx(3.0)
 
 
 def test_hand_computed_mixture():
-    # 0.5 on 4 and 0.5 on 5 → 4.5
     assert expected_grade([0, 0, 0, 0.5, 0.5]) == pytest.approx(4.5)
 
 
@@ -56,7 +52,6 @@ def test_rejects_negative_probs():
 
 
 def test_mean_of_five_samples():
-    # Independent arithmetic mean.
     samples = [4, 5, 4, 5, 5]
     assert mean_of_samples(samples) == pytest.approx(4.6)
 

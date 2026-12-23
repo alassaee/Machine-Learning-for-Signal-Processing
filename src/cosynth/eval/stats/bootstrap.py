@@ -36,12 +36,8 @@ def bootstrap_ci(
     if not 0.0 < level < 1.0:
         raise ValueError("level must be in (0, 1)")
 
-    if statistic is None:
-        stat_fn: Callable[[np.ndarray], float] = lambda arr: float(np.mean(arr))
-        name = statistic_name or "mean"
-    else:
-        stat_fn = statistic
-        name = statistic_name or getattr(statistic, "__name__", "statistic")
+    stat_fn = np.mean if statistic is None else statistic
+    name = statistic_name or getattr(stat_fn, "__name__", "statistic")
 
     estimate = float(stat_fn(x))
     rng = np.random.default_rng(seed)

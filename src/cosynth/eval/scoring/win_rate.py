@@ -1,8 +1,7 @@
-"""Position-debiased pairwise win-rate against ground truth.
+"""Average the system's points against the reference in both presentation orders.
 
-Proposal §4: each judge compares the system output with the ground truth in
-both presentation orders; the win-rate averages the two orderings so a pure
-position bias cancels.
+A judge that always picks the first clip also yields a 50% win rate. Check
+order consistency before interpreting this value as equal quality.
 """
 
 from __future__ import annotations
@@ -48,9 +47,7 @@ def debiased_win_rate(
     a = np.asarray(points_system_first, dtype=np.float64).reshape(-1)
     b = np.asarray(points_system_second, dtype=np.float64).reshape(-1)
     if a.size != b.size:
-        raise ValueError(
-            f"order lengths differ: system-first={a.size}, system-second={b.size}"
-        )
+        raise ValueError(f"order lengths differ: system-first={a.size}, system-second={b.size}")
     if a.size == 0:
         raise ValueError("need at least one paired comparison")
     for name, arr in ("system_first", a), ("system_second", b):
@@ -78,12 +75,8 @@ def win_rate_from_ordered_pairs(
     if not system_first:
         raise ValueError("need at least one paired comparison")
 
-    pts_first = [
-        system_points(_as_verdict(v), system_is_first=True) for v in system_first
-    ]
-    pts_second = [
-        system_points(_as_verdict(v), system_is_first=False) for v in system_second
-    ]
+    pts_first = [system_points(_as_verdict(v), system_is_first=True) for v in system_first]
+    pts_second = [system_points(_as_verdict(v), system_is_first=False) for v in system_second]
     return debiased_win_rate(pts_first, pts_second)
 
 

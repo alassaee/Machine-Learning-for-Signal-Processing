@@ -1,5 +1,7 @@
 listening:
   port: 8766
+  per_direction: 6
+  seed: 42
   ratings: ${paths.outputs}/listening/ratings.jsonl
   samples: ${paths.data}/paper_samples
   our_a2s_manifest: ${paths.outputs}/generations/retrieval_writer_f_n8/A2S/ttas/test/manifest.jsonl
@@ -13,11 +15,11 @@ listening:
         name: Ambiance d'entrée
         path: ${listening.samples}/reference_audio
       reference:
-        name: Vraie parole
+        name: Parole de référence TTAS
         path: ${listening.samples}/reference_speech
       systems:
         - id: ours
-          name: Notre système
+          name: Notre système (8 candidats)
           path: ${paths.outputs}/generations/retrieval_writer_f_n8/A2S/ttas/test/audio
         - id: paper_hierarchical
           name: "Papier : direct hiérarchique"
@@ -50,12 +52,15 @@ listening:
         name: Parole d'entrée
         path: ${listening.samples}/reference_speech
       reference:
-        name: Vraie ambiance
+        name: Ambiance de référence
         path: ${listening.samples}/reference_audio
       systems:
         - id: ours
-          name: Notre système
+          name: Notre système (régression)
           path: ${paths.outputs}/generations/regression_f/S2A/ttas/test/audio
+        - id: flow
+          name: "Notre système (flow)"
+          path: ${paths.outputs}/generations/flow_f/S2A/ttas/test/audio
         - id: paper_direct
           name: "Papier : direct"
           path: ${listening.samples}/s2a_ours

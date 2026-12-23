@@ -1,4 +1,4 @@
-"""Rank correlations for judge–human agreement (proposal §4 Validation)."""
+"""Rank correlations for paired evaluation scores."""
 
 from __future__ import annotations
 

@@ -47,7 +47,9 @@ def test_build_pair_embeddings_reads_both_files_of_each_pair(tmp_path):
         assert all(len(w) == 32000 for w in waves)
         return torch.stack([w.mean().repeat(3) for w in waves])
 
-    pairs, records = build_pair_embeddings(rows, speech_dir, audio_dir, encode_speech, encode_ambience, batch_size=2, log=lambda _: None)
+    pairs, records = build_pair_embeddings(
+        rows, speech_dir, audio_dir, encode_speech, encode_ambience, batch_size=2, log=lambda _: None
+    )
     assert pairs.sample_ids == ["a", "b", "c"]
     assert pairs.speech.shape == (3, 5)
     assert pairs.ambience.shape == (3, 3)

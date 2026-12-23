@@ -1,5 +1,3 @@
-"""Oracle tests for position-debiased pairwise win-rate."""
-
 from __future__ import annotations
 
 import pytest
@@ -13,8 +11,8 @@ from cosynth.eval.scoring.win_rate import (
 
 def test_always_wins_both_orders():
     n = 8
-    first = [PairwiseVerdict.FIRST] * n  # system first, prefers first → system win
-    second = [PairwiseVerdict.SECOND] * n  # system second, prefers second → system win
+    first = [PairwiseVerdict.FIRST] * n
+    second = [PairwiseVerdict.SECOND] * n
     assert win_rate_from_ordered_pairs(first, second) == pytest.approx(1.0)
 
 
@@ -26,11 +24,8 @@ def test_always_loses_both_orders():
 
 
 def test_pure_position_bias_cancels_to_half():
-    """Judge always prefers the left slot → system win rate must be 0.5."""
-    n = 20
-    first = [PairwiseVerdict.FIRST] * n  # prefers left = system
-    second = [PairwiseVerdict.FIRST] * n  # prefers left = GT
-    assert win_rate_from_ordered_pairs(first, second) == pytest.approx(0.5)
+    always_first = [PairwiseVerdict.FIRST] * 20
+    assert win_rate_from_ordered_pairs(always_first, always_first.copy()) == pytest.approx(0.5)
 
 
 def test_all_ties():
@@ -40,7 +35,7 @@ def test_all_ties():
 
 
 def test_hand_averaged_mixture():
-    # Item0: win then lose → 0.5; Item1: win then win → 1.0; mean = 0.75
+    # One split verdict and one unanimous win.
     first = [PairwiseVerdict.FIRST, PairwiseVerdict.FIRST]
     second = [PairwiseVerdict.FIRST, PairwiseVerdict.SECOND]
     assert win_rate_from_ordered_pairs(first, second) == pytest.approx(0.75)

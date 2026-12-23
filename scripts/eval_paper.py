@@ -20,10 +20,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(REPO_ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from cosynth.eval.metrics.speechaudiolm import (  # noqa: E402
+from cosynth.config import load_config
+from cosynth.eval.metrics.speechaudiolm import (
     PAPER_JUDGE_METRIC,
     PAPER_OBJECTIVE_METRICS,
     evaluate_command,
@@ -33,7 +33,9 @@ from cosynth.eval.metrics.speechaudiolm import (  # noqa: E402
     read_summary,
     write_capabilities_config,
 )
-from cosynth.eval.pipeline import parse_system_args, write_json  # noqa: E402
+from cosynth.eval.pipeline import parse_system_args, write_json
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _root(args: argparse.Namespace) -> Path:
@@ -95,8 +97,11 @@ def cmd_collect(args: argparse.Namespace) -> None:
     for system_id in systems:
         for metric in _metrics(args):
             found = find_summaries(
-                output_root, direction=args.direction, system_id=system_id,
-                metric=metric, evaluated_run_id=args.evaluated_run_id,
+                output_root,
+                direction=args.direction,
+                system_id=system_id,
+                metric=metric,
+                evaluated_run_id=args.evaluated_run_id,
             )
             if not found:
                 print(f"missing: {system_id} {metric}", file=sys.stderr)
@@ -108,12 +113,16 @@ def cmd_collect(args: argparse.Namespace) -> None:
             if metric == PAPER_JUDGE_METRIC:
                 geval[system_id] = read_geval_criteria(found[-1].parent / "manifest.jsonl")
     target = output_root / args.direction / "paper_results.json"
-    write_json(target, {"direction": args.direction, "metrics": metrics, "geval_criteria": geval, "sources": sources})
+    write_json(
+        target, {"direction": args.direction, "metrics": metrics, "geval_criteria": geval, "sources": sources}
+    )
     print(f"paper_results={target}")
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     sub = parser.add_subparsers(required=True)
     for name, func in (("plan", cmd_plan), ("run", cmd_run), ("collect", cmd_collect)):
         p = sub.add_parser(name)
@@ -122,9 +131,11 @@ def parse_args() -> argparse.Namespace:
         p.add_argument("--evaluated-run-id", required=True)
         p.add_argument("--output-root", default="outputs/eval_paper")
         p.add_argument("--metrics", default=None, help="default: paper objective metrics + G-Eval")
-        p.add_argument("--speechaudiolm-root", default="../SpeechAudioLM")
+        p.add_argument("--speechaudiolm-root", default=load_config().eval.speechaudiolm_root)
         if name != "collect":
-            p.add_argument("--dataset-config", default=None, help="SpeechAudioLM dataset config for your TTAS copy")
+            p.add_argument(
+                "--dataset-config", default=None, help="SpeechAudioLM dataset config for your TTAS copy"
+            )
             p.add_argument("--max-samples", type=int, default=None)
             p.add_argument("--device", default="cuda")
             p.add_argument("--python", default=sys.executable)

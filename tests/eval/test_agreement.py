@@ -1,5 +1,3 @@
-"""Oracle tests for Krippendorff's alpha with independent coincidence math."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -54,7 +52,6 @@ def test_perfect_agreement_is_one():
 def test_matches_independent_interval_oracle():
     rng = np.random.default_rng(7)
     data = rng.integers(1, 6, size=(4, 30)).astype(float)
-    # Punch a few missing cells.
     data[0, 3] = np.nan
     data[2, 10] = np.nan
     got = krippendorff_alpha(data, level="interval")
@@ -63,12 +60,7 @@ def test_matches_independent_interval_oracle():
 
 
 def test_known_example_matches_reference_package_values():
-    """Krippendorff textbook matrix; values cross-checked against `krippendorff`.
-
-    The independent oracle above already guards the formula. This pins the
-    classic 4×12 example to the reference library's published numbers so a
-    silent distance-metric regression is caught.
-    """
+    """Compare three distances on Krippendorff’s 4 × 12 example."""
     data = np.array(
         [
             [1, 2, 3, 3, 2, 1, 4, 1, 2, np.nan, np.nan, np.nan],
@@ -79,15 +71,9 @@ def test_known_example_matches_reference_package_values():
         dtype=float,
     )
     # Reference: krippendorff.alpha on this matrix (nominal/ordinal/interval).
-    assert krippendorff_alpha(data, level="nominal") == pytest.approx(
-        0.8205128205128205, abs=1e-12
-    )
-    assert krippendorff_alpha(data, level="ordinal") == pytest.approx(
-        0.938009470151043, abs=1e-12
-    )
-    assert krippendorff_alpha(data, level="interval") == pytest.approx(
-        0.9035222052067381, abs=1e-12
-    )
+    assert krippendorff_alpha(data, level="nominal") == pytest.approx(0.8205128205128205, abs=1e-12)
+    assert krippendorff_alpha(data, level="ordinal") == pytest.approx(0.938009470151043, abs=1e-12)
+    assert krippendorff_alpha(data, level="interval") == pytest.approx(0.9035222052067381, abs=1e-12)
 
 
 def test_interval_closed_form_on_continuous_scores_matches_oracle():

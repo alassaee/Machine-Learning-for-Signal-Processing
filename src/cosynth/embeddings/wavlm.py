@@ -14,15 +14,20 @@ class WavLMSpeechEncoder:
         self.dtype = dtype
 
     @torch.inference_mode()
-    def __call__(self, waveforms: list[torch.Tensor]) -> tuple[torch.Tensor, list[str]]:
+    def __call__(
+        self, waveforms: list[torch.Tensor], *, pad_to_multiple_of: int | None = None
+    ) -> tuple[torch.Tensor, list[str]]:
         inputs = self.feature_extractor(
             [w.numpy() for w in waveforms],
             sampling_rate=WAVLM_SAMPLE_RATE,
             padding=True,
+            pad_to_multiple_of=pad_to_multiple_of,
             return_attention_mask=True,
             return_tensors="pt",
         )
         mask = inputs["attention_mask"].to(self.device)
-        states = self.model(inputs["input_values"].to(self.device, self.dtype), attention_mask=mask).last_hidden_state.float()
+        states = self.model(
+            inputs["input_values"].to(self.device, self.dtype), attention_mask=mask
+        ).last_hidden_state.float()
         lengths = self.model._get_feat_extract_output_lengths(mask.sum(dim=1)).clamp(1, states.shape[1])
         return masked_mean_std(states, lengths).cpu(), [""] * len(waveforms)

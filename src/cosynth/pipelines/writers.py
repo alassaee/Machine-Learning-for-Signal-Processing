@@ -29,14 +29,26 @@ class LlamaWriter:
         self.model = AutoModelForCausalLM.from_pretrained(model_id, **options).eval()
         if not quantize_4bit:
             self.model.to(device)
-        self.generation = {"do_sample": True, "temperature": temperature, "top_p": top_p, "max_new_tokens": max_new_tokens}
+        self.generation = {
+            "do_sample": True,
+            "temperature": temperature,
+            "top_p": top_p,
+            "max_new_tokens": max_new_tokens,
+        }
 
     @torch.inference_mode()
     def __call__(self, conversations: list[list[dict]], n: int) -> list[list[str]]:
-        prompts = [self.tokenizer.apply_chat_template(c, tokenize=False, add_generation_prompt=True) for c in conversations]
-        inputs = self.tokenizer(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(self.model.device)
+        prompts = [
+            self.tokenizer.apply_chat_template(c, tokenize=False, add_generation_prompt=True)
+            for c in conversations
+        ]
+        inputs = self.tokenizer(prompts, return_tensors="pt", padding=True, add_special_tokens=False).to(
+            self.model.device
+        )
         output = self.model.generate(
             **inputs, num_return_sequences=n, pad_token_id=self.tokenizer.pad_token_id, **self.generation
         )
-        texts = self.tokenizer.batch_decode(output[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True)
+        texts = self.tokenizer.batch_decode(
+            output[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True
+        )
         return [[clean_utterance(t) for t in texts[i * n : (i + 1) * n]] for i in range(len(conversations))]

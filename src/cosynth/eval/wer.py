@@ -10,7 +10,10 @@ def edit_distance(reference: list[str], hypothesis: list[str]) -> int:
     for i, word in enumerate(reference, start=1):
         current = [i]
         for j, other in enumerate(hypothesis, start=1):
-            current.append(min(previous[j] + 1, current[j - 1] + 1, previous[j - 1] + (word != other)))
+            deletion = previous[j] + 1
+            insertion = current[j - 1] + 1
+            substitution = previous[j - 1] + (word != other)
+            current.append(min(deletion, insertion, substitution))
         previous = current
     return previous[-1]
 

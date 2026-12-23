@@ -1,4 +1,4 @@
-"""Evaluation redesign: judges, panel aggregation, and statistics."""
+"""Public scoring and statistical functions for audio evaluation."""
 
 from cosynth.eval.scoring.agreement import krippendorff_alpha
 from cosynth.eval.scoring.expected_grade import (

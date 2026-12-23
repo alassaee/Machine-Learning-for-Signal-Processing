@@ -1,5 +1,3 @@
-"""Oracle tests for bootstrap CIs, Holm correction, and rank correlations."""
-
 from __future__ import annotations
 
 import numpy as np
@@ -31,11 +29,6 @@ def test_bootstrap_width_shrinks_with_n():
 
 
 def test_bootstrap_coverage_on_gaussian_mean():
-    """Rough frequentist check: ~95% of CIs should cover the true mean.
-
-    This is a property test against a known generative process, not against the
-    implementation's own formula.
-    """
     true_mean = 0.0
     rng = np.random.default_rng(42)
     covered = 0
@@ -50,12 +43,7 @@ def test_bootstrap_coverage_on_gaussian_mean():
 
 
 def test_holm_hand_example():
-    # Classic: p = [0.01, 0.04, 0.03], alpha=0.05, m=3
-    # Sorted: 0.01, 0.03, 0.04
-    # Compare to alpha/(m-k+1): 0.05/3, 0.05/2, 0.05/1 → reject, reject, reject?
-    # Adjusted: max of (3*0.01=0.03, 2*0.03=0.06, 1*0.04=0.04) with monotonicity
-    # sorted adj: 0.03, max(0.03,0.06)=0.06, max(0.06,0.04)=0.06
-    # so adjusted in original order: 0.03, 0.06, 0.06
+    # The running maximum raises the last adjusted p-value in sorted order to 0.06.
     p = np.array([0.01, 0.04, 0.03])
     adj, reject = holm_correct(p, alpha=0.05)
     np.testing.assert_allclose(adj, [0.03, 0.06, 0.06], atol=1e-12)
@@ -73,8 +61,8 @@ def test_holm_monotone_in_sorted_order():
 def test_paired_wilcoxon_matches_scipy_and_holm():
     rng = np.random.default_rng(3)
     a = rng.normal(size=40)
-    b = a - 0.4  # systematic shift → should be significant
-    c = a + rng.normal(scale=0.01, size=40)  # near-identical → not significant
+    b = a - 0.4
+    c = a + rng.normal(scale=0.01, size=40)
 
     res_ab = wilcoxon(a, b)
     out = paired_wilcoxon_holm(
@@ -83,7 +71,6 @@ def test_paired_wilcoxon_matches_scipy_and_holm():
     )
     assert out[0].pvalue == pytest.approx(float(res_ab.pvalue))
     assert out[0].reject_holm is True
-    # Near-null contrast should have larger raw p than the shifted one.
     assert out[1].pvalue > out[0].pvalue
 
 

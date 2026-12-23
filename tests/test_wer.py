@@ -2,7 +2,16 @@ from cosynth.eval.wer import edit_distance, normalize_words, word_error_rate
 
 
 def test_normalize_words_ignores_case_and_punctuation():
-    assert normalize_words("Hey, can you HEAR me? The truck’s here!") == ["hey", "can", "you", "hear", "me", "the", "truck's", "here"]
+    assert normalize_words("Hey, can you HEAR me? The truck’s here!") == [
+        "hey",
+        "can",
+        "you",
+        "hear",
+        "me",
+        "the",
+        "truck's",
+        "here",
+    ]
 
 
 def test_edit_distance_counts_substitutions_insertions_deletions():
