@@ -1,6 +1,7 @@
 torch==2.11.0
 torchaudio==2.11.0
 numpy==2.4.6
+scipy>=1.11
 omegaconf==2.4.0
 python-dotenv==1.2.4
 huggingface_hub==1.33.0
