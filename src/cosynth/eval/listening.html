@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoSynth · Test d’écoute</title>
+<style>
+:root{--ink:#113932;--sub:#536963;--teal:#086957;--mint:#dff4e5;--lime:#d8f787;--line:#d7e1dc;--paper:#f4f6f1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.48 "Segoe UI",system-ui,sans-serif}
+button,input{color:inherit;font:inherit}
+button{background:none;border:0;padding:0;font-weight:600;cursor:pointer}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #df841f;outline-offset:3px}
+[hidden]{display:none!important}
+nav,main,footer{width:min(1080px,92%);margin:auto}
+nav,.brand,.flex,.between,.actions,.tabs,.scale{display:flex;align-items:center;gap:12px}
+nav,.between,.actions{justify-content:space-between}
+nav{height:82px}
+.brand{font-size:21px;letter-spacing:-.8px;font-weight:750}
+.brand svg{background:var(--ink);color:var(--lime);border-radius:11px;width:35px;height:35px;padding:6px}
+.guideBtn,.soft,.num,.tabs button{background:white;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px}
+.guideBtn:hover,.soft:hover,.scale button:hover,.tabs button:hover{border-color:var(--teal);background:#eef9ed}
+.primary{border-radius:12px;padding:13px 20px;background:var(--teal);color:white;display:flex;align-items:center;gap:16px;justify-content:center;transition:background .15s}
+.primary:not(:disabled):hover{background:#09493e}
+.arrow{font-size:1.35em;line-height:.9}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:25px}
+h3{font-size:17px}
+p,dd,small,footer{color:var(--sub)}
+.tag{font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase}
+.hero{position:relative;isolation:isolate;overflow:hidden;border-radius:25px;background:#103d35;color:white;padding:clamp(32px,4.1vw,54px)}
+.hero svg{position:absolute;right:-1%;top:0;width:49%;height:100%;z-index:-1}
+.hero h1{font-size:clamp(40px,5vw,64px);letter-spacing:-.052em;line-height:1.03;margin:17px 0 20px}
+.hero h1 span,.hero .tag{color:var(--lime)}
+.hero p{max-width:49%;color:#d6e7df;font-size:17px}
+.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;margin-top:24px;align-items:start}
+.sheet{border-radius:20px;border:1px solid var(--line);background:white;padding:28px}
+.steps{padding:22px 14px 10px}
+.step{display:grid;grid-template-columns:39px auto;align-items:start;gap:14px;margin-top:22px}
+.step b{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#e0eae1;color:var(--teal);font-variant-numeric:tabular-nums}
+.step p,.sheet p,dd{font-size:15px;margin-top:5px}
+.stack{display:grid;gap:17px}
+.divider{border-top:1px solid var(--line);padding-top:18px}
+form label{display:block;font-size:14px;font-weight:600;margin-bottom:9px}
+input[type=text],input[type=number]{min-width:0;border:1px solid #b6c6c0;border-radius:11px;padding:11px;text-align:center;background:white}
+#code{letter-spacing:.28em;font-weight:650;flex:1;width:100%}
+#code::placeholder{letter-spacing:0;font-weight:400}
+#notice{position:fixed;z-index:10;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:92vw;padding:14px 22px;border-radius:13px;background:#86382a;color:white;box-shadow:0 8px 40px #0123}
+#notice.success{background:var(--ink)}
+footer{padding:24px 0;font-size:13px;text-align:center}
+dialog{padding:28px;color:var(--ink);width:min(620px,95vw);border-radius:22px;border:0;max-height:88dvh}
+dialog::backdrop{background:#0b302bb0}
+dialog p,dialog dl{margin:16px 0}
+dt{margin-top:14px;font-weight:650}
+dialog .primary{margin-top:20px;width:100%}
+.narrow{margin:6vh auto 0;max-width:480px;text-align:center;padding:36px}
+.codeBig{background:var(--mint);padding:16px;border-radius:15px;font:bold 52px/1.2 Consolas,monospace;letter-spacing:.18em;text-indent:.18em}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+progress{display:block;appearance:none;width:100%;height:7px;margin:12px 0 23px;border:0;background:#dee6de;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#dee6de}
+progress::-webkit-progress-value{background:var(--teal)}
+progress::-moz-progress-bar{background:var(--teal)}
+.work{display:grid;grid-template-columns:minmax(260px, .82fr) minmax(0,1.55fr);gap:22px;align-items:start}
+.studio{position:sticky;top:16px}
+.context{background:var(--ink);border-radius:20px;padding:23px}
+.context h2{color:white;font-size:22px;margin:8px 0 17px}
+.context .tag{color:var(--lime)}
+.context p{color:#cfdfda;font-size:14px;margin-top:10px}
+audio{display:block;width:100%;height:44px}
+.tabs{gap:6px;margin:14px 0}
+.tabs button{padding:11px 0;flex:1;position:relative;font-size:16px}
+.tabs button.complete:after{content:'✓';color:var(--teal);font-size:11px;position:absolute;right:5px;top:3px}
+.tabs button[aria-pressed=true],.scale button[aria-pressed=true]{background:var(--teal);color:white;border-color:var(--teal)}
+.tabs button.complete[aria-pressed=true]:after{color:var(--lime)}
+.notes{padding:23px 26px}
+.notes h2{font-size:22px}
+.notes .legend{font-size:13px;padding:9px 0 13px}
+.question{padding:12px 0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border-top:1px solid var(--line)}
+.question p,.studio .hint{font-size:14px;line-height:1.38;margin-top:3px}
+.question strong{font-weight:650}
+.scale{gap:6px}
+.scale button{border:1px solid #ccdad4;background:#f7faf6;width:41px;height:44px;border-radius:10px;font-variant-numeric:tabular-nums}
+.global{border-top:1px solid var(--line);padding-top:15px}
+.global p{font-size:14px}
+#overall{width:70px;padding:7px}
+#slider{width:100%;margin:12px 0 3px;accent-color:var(--teal);cursor:pointer}
+#slider.empty{opacity:.45}
+.actions{border-top:1px solid var(--line);margin-top:15px;padding-top:17px;flex-wrap:wrap}
+.actions small{flex:1;min-width:110px}
+@media(max-width:970px){
+.work{grid-template-columns:.75fr 1.2fr}
+.question{grid-template-columns:1fr;gap:8px}
+.scale button{flex:1}
+.guideBtn,.soft,.num{padding:9px 11px}
+}
+@media(max-width:730px){
+nav{height:66px;gap:6px}.brand{font-size:18px;gap:7px}.brand svg{width:30px;height:30px}
+#navInner{gap:6px}.num{background:none;border:none;padding:2px}.guideBtn,.soft,.num{font-size:13px}.guideBtn{padding:9px}
+.grid,.work{grid-template-columns:1fr;gap:16px}.grid{margin-top:16px}.steps{grid-row:2;padding-top:8px}
+.hero{padding:26px 23px}.hero p{max-width:100%;font-size:15px}.hero svg{width:55%;height:44%;opacity:.43;top:2%;right:-18%}
+.hero h1{font-size:clamp(35px,9.6vw,48px);margin:15px 0}
+.sheet,dialog{padding:19px}.studio{position:static;gap:10px}.context{padding:17px}.context h2{margin:4px 0 9px}
+.studio .sheet{padding:16px}.tabs{margin:10px 0}.actions{flex-wrap:wrap}.actions small{flex-basis:100%}
+.notes{scroll-margin:14px}#workTop{font-size:14px}.primary{padding:13px 16px}.tag{font-size:11px}
+}
+</style>
+</head>
+<body>
+<nav aria-label="Étude d’écoute">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9v6M7 4v16M12 1v22M17 6v12M22 9v6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>CoSynth</div>
+  <div id="navInner" class="flex">
+    <span id="badge" class="num" hidden></span>
+    <button class="guideBtn" id="guideBtn" disabled>Guide de notation</button>
+  </div>
+</nav>
+<main id="main" tabindex="-1">
+  <section id="home">
+    <div class="hero">
+      <svg id="art" viewBox="0 0 500 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+      <div class="tag">Étude d’écoute &nbsp; / &nbsp; IFT-7030</div>
+      <h1>Ces sons vont-ils<br><span>bien ensemble ?</span></h1>
+      <p>Écoute une phrase et une ambiance sonore. Pourrais-tu les entendre dans la même scène ? Ton avis nous aide à évaluer des sons générés par ordinateur.</p>
+    </div>
+    <div class="grid">
+      <div class="steps">
+        <h2>Comment ça marche ?</h2>
+        <div class="step"><b>1</b><div><h3>Écoute le contexte</h3><p>Dans un endroit calme, mets tes écouteurs et règle le volume. Tu entendras une ambiance ou une phrase en anglais.</p></div></div>
+        <div class="step"><b>2</b><div><h3>Compare les extraits</h3><p>Chaque scène propose plusieurs réponses anonymes. Réécoute-les à volonté. Plusieurs réponses peuvent être crédibles.</p></div></div>
+        <div class="step"><b>3</b><div><h3>Donne ton avis</h3><p>Évalue chaque extrait selon cinq critères, puis donne une note globale sur 100. Tu peux faire une pause après chaque scène.</p></div></div>
+      </div>
+      <section class="sheet stack">
+        <div><h2>Participer à l’étude</h2><p id="summary">Chargement des scènes…</p></div>
+        <button class="primary" id="new" disabled>Obtenir mon code <span class="arrow" aria-hidden="true">→</span></button>
+        <form id="resume" class="divider">
+          <label for="code">Tu as déjà un code ?</label>
+          <div class="flex"><input id="code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="4 chiffres" autocomplete="off" required>
+          <button class="soft" id="back" disabled>Reprendre</button></div>
+        </form>
+        <small>Participation volontaire, sans nom ni courriel. Seuls ton code, ta progression et tes évaluations horodatées sont conservés pour ce projet.</small>
+      </section>
+    </div>
+  </section>
+  <section id="work" hidden></section>
+</main>
+<footer>Université Laval &nbsp; · &nbsp; IFT-7030 &nbsp; · &nbsp; Projet de co-synthèse audio et parole</footer>
+<dialog id="guide" aria-labelledby="guideTitle">
+  <div class="between"><h2 id="guideTitle">Guide de notation</h2><button class="soft" onclick="this.closest('dialog').close()">Fermer</button></div>
+  <p>Chaque note répond à une question. Prends les extraits un à un. Tu peux attribuer la même note à plusieurs réponses.</p>
+  <div id="scaleInfo"></div>
+  <dl id="criteriaInfo"></dl>
+  <p><strong>Exemple.</strong> Si tu entends de la pluie, « Prends ton parapluie » est plausible même si personne ne nomme la pluie. Une voix claire peut aussi dire quelque chose qui ne convient pas à la scène. Juge ces aspects séparément.</p>
+  <p><strong>Note globale sur 100.</strong> Évalue l’ensemble selon ton impression personnelle. 0 signifie « pas du tout convaincant », 50 « mitigé » et 100 « tout à fait convaincant ».</p>
+  <button class="primary" onclick="this.closest('dialog').close()">J’ai compris</button>
+</dialog>
+<div id="notice" role="alert" hidden></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = text => String(text).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
+const letters = i => String.fromCharCode(65+i);
+const levels = ["Pas du tout", "Un peu", "Moyennement", "Beaucoup", "Tout à fait"];
+const instructions = {
+  target_modality: "Vérifie que tu reconnais bien le type de son attendu. Un silence ou du bruit à la place d’une voix mérite 1.",
+  perceptual_quality: "Écoute le son lui-même. Repère les coupures, les grésillements ou un timbre artificiel.",
+  scenario_plausibility: "Imagine la situation. La phrase pourrait-elle réellement être prononcée dans cette ambiance ? Un lien indirect suffit.",
+  controlled_detail: "Les détails aident-ils à comprendre la scène ? Une réponse très vague ou qui invente trop de choses mérite une note plus faible.",
+  expressive_delivery: "Le ton de la voix, son rythme et son émotion conviennent-ils à ce qui se passe ?",
+  acoustic_fit: "Les bruits, leur intensité et leur rythme conviennent-ils à la situation suggérée par la phrase ?"
+};
+let data, session, ratings, index = 0, busy = false, timer;
+const stopAudio = () => document.querySelectorAll("audio").forEach(a => a.pause());
+document.addEventListener("play", e => {
+  document.querySelectorAll("audio").forEach(a => {if (a !== e.target) a.pause();});
+}, true);
+
+function illustration() {
+  let lines = "";
+  for (let i=0; i<116; i++) {
+    const x=20+i*4.2;
+    const env=(c,w)=>Math.exp(-(((x-c)/w)**2));
+    const amp=(2+env(120,49)*65+env(241,66)*117+env(395,42)*79)*(.67+.33*Math.sin(i*3.8)**2);
+    lines += `<path d="M${x},${156-amp}v${amp*2}" stroke="${i<55?'#83d8b4':'#d7f688'}" stroke-width="2.4" stroke-linecap="round"/>`;
+  }
+  $("art").innerHTML = `<defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#56917b" opacity=".48"/></pattern></defs><rect width="500" height="320" fill="url(#dots)"/>${lines}`;
+}
+illustration();
+function notify(message,success=false) {
+  clearTimeout(timer);
+  $("notice").textContent=message;
+  $("notice").className=success?"success":"";
+  $("notice").hidden=false;
+  timer=setTimeout(()=>{$("notice").hidden=true;},5000);
+}
+async function request(path,body) {
+  const response=await fetch("/api/"+path, body===undefined ? {} : {
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
+  });
+  const result=await response.json();
+  if(!response.ok) throw new Error(result.error || "Réessaie dans un instant.");
+  return result;
+}
+function topOfPage(){
+  $("main").focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+function home(){
+  if(busy) return;
+  stopAudio();
+  $("work").replaceChildren();
+  $("work").hidden=$("badge").hidden=true;
+  $("home").hidden=false;
+  $("code").value="";
+  session=null;
+  topOfPage();
+}
+function guide(){
+  const specs=session?.task ? [data.directions[session.task.direction]] : Object.values(data.directions);
+  const criteria=new Map(specs.flatMap(s=>s.criteria).map(c=>[c.id,c]));
+  $("criteriaInfo").innerHTML=Array.from(criteria.values(),c=>
+    `<dt>${esc(c.label)}</dt><dd>${esc(instructions[c.id] || c.question)}</dd>`).join("");
+  $("scaleInfo").innerHTML=levels.map((label,i)=>`<b>${i+1}</b> · ${label}`).join(" &nbsp; ");
+  $("guide").showModal();
+}
+$("guideBtn").onclick=guide;
+function draftKey() {return "cosynth-"+session.task.id;}
+function restoreDraft(){
+  try {
+    const draft=JSON.parse(sessionStorage.getItem(draftKey()));
+    if (draft && draft.length===ratings.length) ratings=draft;
+  } catch {}
+}
+function enter(next, fresh=false) {
+  session=next;
+  $("notice").hidden=$("home").hidden=true;
+  $("work").hidden=$("badge").hidden=false;
+  $("badge").textContent="Code "+session.code;
+  topOfPage();
+  if(!session.task){
+    $("work").innerHTML=`<div class="sheet stack narrow">
+      <div class="tag">Test terminé</div><h2>Merci pour ton écoute !</h2>
+      <p>Tes évaluations des ${session.total} scènes ont bien été enregistrées. Tu peux fermer cette page.</p>
+      <button class="soft" id="exit">Retour à l’accueil</button></div>`;
+    $("exit").onclick=home;
+    return;
+  }
+  if(fresh){
+    $("work").innerHTML=`<div class="sheet stack narrow">
+      <div class="tag">Session anonyme</div><h2>Garde ton code</h2>
+      <div class="codeBig">${esc(session.code)}</div>
+      <p>Note ces quatre chiffres avant de commencer. Tu en auras besoin pour reprendre le test, même sur un autre appareil. Garde-les pour toi.</p>
+      <button class="primary" id="begin">Commencer l’écoute <span class="arrow" aria-hidden="true">→</span></button>
+      <button class="soft" id="exit">Revenir plus tard</button></div>`;
+    $("begin").onclick=scene;
+    $("exit").onclick=home;
+    return;
+  }
+  scene();
+}
+async function send(path,body) {
+  if(busy) return;
+  busy=true;
+  $("main").inert=true;
+  try {
+    const next=await request(path,body);
+    if(path==="ratings") {
+      try {sessionStorage.removeItem(draftKey());} catch {}
+      stopAudio();
+    }
+    enter(next,path==="start");
+    if(path==="ratings" && next.task) notify("Scène enregistrée",true);
+  } catch(err) {
+    notify(err instanceof TypeError?"Connexion interrompue. Réessaie quand le serveur est disponible.":err.message);
+  } finally {
+    busy=false;
+    $("main").inert=false;
+  }
+}
+$("new").onclick=()=>send("start",{});
+$("resume").onsubmit=e=>{e.preventDefault();send("resume",{code:$("code").value});};
+const currentSpec = () => data.directions[session.task.direction];
+const isComplete = answer => answer.overall !== null &&
+  currentSpec().criteria.every(c=>Number.isInteger(answer.scores[c.id]));
+function scene(){
+  const {task,done,total}=session;
+  const spec=currentSpec();
+  const isSpeech=task.direction==="a2s";
+  ratings=task.clips.map((_,position)=>({position,scores:{},overall:null}));
+  restoreDraft();
+  index=Math.max(0,ratings.findIndex(a=>!isComplete(a)));
+  $("work").innerHTML=`
+    <div class="between" id="workTop">
+      <strong>Scène ${done+1} sur ${total} · ${esc(spec.title)}</strong>
+      <button id="pause" class="soft">Faire une pause</button>
+    </div>
+    <progress aria-label="Scènes enregistrées" value="${done}" max="${total}"></progress>
+    <div class="work">
+      <div class="studio stack">
+        <div class="context">
+          <div class="tag">01 &nbsp;·&nbsp; Contexte</div>
+          <h2>${isSpeech?"Écoute l’ambiance":"Écoute la phrase"}</h2>
+          <audio controls preload="metadata" aria-label="Contexte" src="${esc(task.input)}"></audio>
+          <p>${isSpeech?"Imagine ce que quelqu’un pourrait dire dans cette situation.":"Imagine les sons autour de la personne qui parle."}</p>
+        </div>
+        <div class="sheet">
+          <div class="tag">02 &nbsp;·&nbsp; ${isSpeech?"Phrases":"Ambiances"} à noter</div>
+          <div class="tabs" id="tabs">${ratings.map((_,i)=>`<button data-index="${i}" aria-label="Extrait ${letters(i)}">${letters(i)}</button>`).join("")}</div>
+          <audio controls id="clip" preload="metadata"></audio>
+          <p class="hint" id="status" aria-live="polite"></p>
+        </div>
+        <small>Les notes sont envoyées à la fin de chaque scène. Tu peux revenir sur un extrait avant de valider la scène.</small>
+      </div>
+      <section class="sheet notes" id="notes"></section>
+    </div>`;
+  $("tabs").onclick=e=>{const btn=e.target.closest("[data-index]");if(btn) showClip(+btn.dataset.index);};
+  $("pause").onclick=()=>{
+    stopAudio();
+    $("work").innerHTML=`<div class="sheet stack narrow"><h2>Écoute en pause</h2>
+      <div class="codeBig">${esc(session.code)}</div>
+      <p>Scènes enregistrées · ${done} sur ${total}. Si tu fermes cet onglet, tu devras recommencer la scène en cours. Garde ton code pour reprendre.</p>
+      <button id="continue" class="primary">Continuer ici</button><button id="exit" class="soft">Retour à l’accueil</button></div>`;
+    $("continue").onclick=scene;
+    $("exit").onclick=home;
+  };
+  $("work").querySelectorAll("audio").forEach(audio=>{
+    audio.onerror=()=>notify("Lecture impossible. Vérifie ta connexion et recharge la page avec ton code.");
+  });
+  showClip(index);
+  topOfPage();
+}
+function showClip(i) {
+  stopAudio();
+  index=i;
+  const answer=ratings[i];
+  const criteria=currentSpec().criteria;
+  $("clip").src=session.task.clips[i];
+  $("clip").setAttribute("aria-label","Extrait "+letters(i));
+  $("notes").innerHTML=`
+    <h2>Ton avis sur l’extrait ${letters(i)}</h2>
+    <p class="legend">1 · Pas du tout &nbsp;&nbsp; 3 · Moyennement &nbsp;&nbsp; 5 · Tout à fait</p>
+    ${criteria.map(c=>`<div class="question">
+      <div><strong>${esc(c.label)}</strong><p id="q-${esc(c.id)}">${esc(c.question)}</p></div>
+      <div class="scale" role="group" aria-labelledby="q-${esc(c.id)}">
+      ${levels.map((text,j)=>`<button data-key="${esc(c.id)}" data-n="${j+1}" title="${text}" aria-label="${j+1} · ${text}" aria-pressed="${answer.scores[c.id]===j+1}">${j+1}</button>`).join("")}</div></div>`).join("")}
+    <div class="global">
+      <div class="between"><label for="overall"><strong>Note globale</strong></label>
+        <div class="flex"><input type="number" id="overall" inputmode="numeric" min="0" max="100" step="1" value="${answer.overall??""}" placeholder="—"> / 100</div>
+      </div>
+      <p>${esc(data.overall.question)}</p>
+      <input id="slider" aria-label="Note globale sur 100" type="range" min="0" max="100" value="${answer.overall??50}" class="${answer.overall===null?"empty":""}">
+      <div class="between"><small>0 · Pas du tout</small><small>100 · Tout à fait</small></div>
+    </div>
+    <div class="actions"><small id="missing" aria-live="polite"></small><button class="primary" id="next"></button></div>`;
+  $("notes").onclick=e=>{
+    const btn=e.target.closest("[data-key]");
+    if(!btn) return;
+    answer.scores[btn.dataset.key]=+btn.dataset.n;
+    btn.parentElement.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",btn===b));
+    update();
+  };
+  const syncSlider=()=>{
+    $("overall").value=$("slider").value;
+    $("overall").dispatchEvent(new Event("input"));
+  };
+  $("slider").oninput=syncSlider;
+  $("slider").onclick=syncSlider;
+  $("overall").oninput=()=>{
+    const field=$("overall");
+    answer.overall=field.value!=="" && field.validity.valid ? field.valueAsNumber : null;
+    if(answer.overall!==null) $("slider").value=answer.overall;
+    $("slider").classList.toggle("empty",answer.overall===null);
+    update();
+  };
+  $("next").onclick=()=>{
+    const next=ratings.findIndex((a,j)=>j>index&&!isComplete(a));
+    const todo=next===-1?ratings.findIndex(a=>!isComplete(a)):next;
+    if(todo===-1) send("ratings",{task:session.task.id,code:session.code,ratings});
+    else {showClip(todo); $("tabs").scrollIntoView({block:"center"});}
+  };
+  update();
+}
+function update(){
+  const answer=ratings[index];
+  const count=ratings.filter(isComplete).length;
+  const left=currentSpec().criteria.length-Object.keys(answer.scores).length;
+  const ready=count===ratings.length;
+  $("tabs").querySelectorAll("button").forEach((b,i)=>{
+    b.classList.toggle("complete",isComplete(ratings[i]));
+    b.setAttribute("aria-pressed",i===index);
+    b.setAttribute("aria-label","Extrait "+letters(i)+(isComplete(ratings[i])?", noté":""));
+  });
+  $("status").textContent="Extrait "+letters(index)+" · "+count+" sur "+ratings.length+" évalués";
+  $("missing").textContent=left ? left+(left===1?" critère à noter":" critères à noter") :
+    answer.overall===null ? "Choisis une note globale entière de 0 à 100." :
+    ready?"Tous les extraits sont notés.":"Extrait noté";
+  $("next").disabled=!isComplete(answer);
+  $("next").textContent=ready?(session.done+1===session.total?"Enregistrer et terminer":"Enregistrer la scène →"):"Extrait suivant →";
+  try {sessionStorage.setItem(draftKey(),JSON.stringify(ratings));} catch {}
+}
+request("data").then(result=>{
+  data=result;
+  $("summary").textContent=data.excerpts
+    ? "Étude 2 · "+data.total+" scènes · "+data.excerpts+" extraits à noter"
+    : data.total+" scènes · Écoute à ton rythme";
+  if(data.excerpts){
+    document.querySelector("label[for=code]").textContent="Tu as déjà un code pour l’étude 2 ?";
+    $("new").insertAdjacentHTML("afterend","<small>Pour ta première visite ici, demande un nouveau code, même si tu as participé à l’étude précédente. Le nombre d’extraits peut varier selon la scène.</small>");
+  }
+  $("back").disabled=$("new").disabled=$("guideBtn").disabled=false;
+}).catch(()=>{$("summary").textContent="Serveur indisponible. Recharge la page pour réessayer.";});
+</script>
+</body>
+</html>

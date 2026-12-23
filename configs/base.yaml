@@ -5,6 +5,8 @@ paths:
   data: ${oc.env:COSYNTH_DATA,data}
   cache: ${oc.env:COSYNTH_CACHE,cache}
   outputs: ${oc.env:COSYNTH_OUTPUTS,outputs}
+  clap_audioldm: ${paths.cache}/clap_audioldm
+  ttas: ${oc.env:COSYNTH_TTAS,data/ttas}
 
 audio:
   sample_rate: 16000
@@ -15,9 +17,18 @@ splits:
   val: 0.1
   test: 0.1
 
+dataset:
+  manifests_source: https://raw.githubusercontent.com/lovenya/SpeechAudioLM/0149560352c791869a0005922b2d3e32cc31571a
+  samples_repo: lovenya/speechaudiolm-paper
+  samples_commit: 5433cae5929020d0ccc197bffb52d32b335bf9be
+
+audioldm_checkpoint:
+  url: https://zenodo.org/records/7698295/files/audioldm-full-s-v2.ckpt?download=1
+  md5: fca6e5a37c7bf47a701a662d48aeded8
+
 models:
   audioldm: cvssp/audioldm-s-full-v2
-  clap: laion/clap-htsat-unfused
+  clap_laion: laion/clap-htsat-unfused
   whisper: openai/whisper-large-v3
   wavlm: microsoft/wavlm-large
   writer: meta-llama/Llama-3.3-70B-Instruct
@@ -25,3 +36,27 @@ models:
   tts: FunAudioLLM/Fun-CosyVoice3-0.5B-2512
   judge_qwen: Qwen/Qwen3-Omni-30B-A3B-Instruct
   judge_af3: nvidia/audio-flamingo-3
+
+eval:
+  speechaudiolm_root: ${oc.env:SPEECHAUDIOLM_ROOT,${paths.cache}/src/SpeechAudioLM}
+  judges:
+    qwen3_omni:
+      backend: qwen3_omni
+      model: ${models.judge_qwen}
+      max_tokens: 512
+    gemini:
+      backend: gemini
+      model: ${oc.env:GEMINI_JUDGE_MODEL,gemini-3.8-flash}
+      n_samples: 5
+      max_output_tokens: 4096
+    openai_audio:
+      backend: openai_audio
+      model: ${oc.env:OPENAI_JUDGE_MODEL,gpt-audio-1.5}
+      n_samples: 5
+      temperature: 1.0
+      pairwise_temperature: 0.0
+      max_output_tokens: 1024
+  pairwise: true
+  bootstrap:
+    n_bootstrap: 2000
+    level: 0.95

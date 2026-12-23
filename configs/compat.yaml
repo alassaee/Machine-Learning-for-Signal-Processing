@@ -1,0 +1,30 @@
+compat:
+  hidden: 512
+  output_dim: 256
+  dropout: 0.1
+  temperature: 0.07
+  hard_negatives: 4
+  max_negative_similarity: 0.95
+
+train:
+  epochs: 50
+  batch_size: 256
+  lr: 3.0e-4
+  weight_decay: 0.01
+  eval_every: 5
+  seed: 0
+  select_metric: R@10_of_100
+
+data:
+  train: ${paths.cache}/embeddings/all_train_f.pt
+  val: ${paths.cache}/embeddings/all_val.pt
+
+synthetic:
+  n_train: 8900
+  n_val: 2229
+  speech_dim: 3072
+  embed_dim: 512
+  n_scenes: 64
+  scenes_per_context: 2
+  noise: 0.3
+  world_seed: 0

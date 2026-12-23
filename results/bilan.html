@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>CoSynth · Résultats des expériences</title>
+<style>
+:root {
+  --ink:#132f38; --soft:#516776; --line:#d8e2e5; --paper:#f5f7f7; --deep:#0b3038;
+  --jade:#007c71; --blue:#3861a1; --rust:#a64123; --pale:#e5f4ef; --gold:#ecbd76;
+}
+* {box-sizing:border-box}
+body {margin:0;color:var(--ink);background:var(--paper);font:16px/1.53 "Segoe UI",Arial,sans-serif}
+a {color:var(--jade);text-underline-offset:3px}
+.wrap {max-width:1190px;margin:auto;padding:0 clamp(18px,4vw,54px)}
+header {background:var(--deep);color:#fff}
+.mast, .deck, .row, .line, .legend, .meta, nav .wrap {display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mast, .row, .deck {justify-content:space-between}
+.mast {border-bottom:1px solid #34545c;padding:16px 0}
+.mast strong {font:600 22px/1.2 Georgia,serif}
+.mast small,.meta,.tag,.index,.key,dt {font:600 12px/1.45 Consolas,"Courier New",monospace;text-transform:uppercase;letter-spacing:.08em}
+.mast small {color:#c4dfdb;margin-left:14px}
+.deck {padding:30px 0 33px;gap:12px}
+.deck p {color:#d2e7e5;max-width:710px;font-size:16px;margin-top:10px}
+h1,h2,h3,p,dl,dd,figure {margin:0}
+h1,h2 {font-family:Georgia,serif;font-weight:400;letter-spacing:-.025em;line-height:1.13}
+h1 {font-size:clamp(36px,4.7vw,57px)}
+h2 {font-size:clamp(26px,3vw,35px)}
+h3 {font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.02em}
+.tag, .index {color:var(--jade);margin-bottom:9px}
+.meta {color:#a9dbd1}
+.wave {width:238px;display:flex;align-items:center;justify-content:center;gap:4px;height:84px}
+.wave i {flex:1;background:#79cbb9;border-radius:6px;max-width:4px}
+.wave i:nth-child(n+18) {background:#f0be7c}
+button, select {font:inherit;cursor:pointer;border-radius:7px;padding:8px 12px;border:1px solid #c5d4d9;background:white;color:var(--ink);font-size:14px;font-weight:600;max-width:100%}
+button:hover, select:hover {border-color:var(--jade);background:#ecf7f3}
+:focus-visible {outline:3px solid #d49630;outline-offset:3px}
+header button {color:#fff;border-color:#63848b;background:transparent}
+header button:hover {background:#29525a;color:#fff}
+nav {background:white;position:sticky;top:0;z-index:3;border-bottom:1px solid var(--line)}
+nav .wrap {flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:clamp(16px,2.7vw,38px)}
+nav a {white-space:nowrap;font-size:15px;font-weight:600;color:#47606d;padding:17px 0 13px;border-bottom:4px solid transparent;text-decoration:none}
+nav a[aria-current] {color:var(--jade);border-color:var(--jade)}
+main {min-height:69vh}
+section {padding:32px 0 46px;scroll-margin:65px}
+section[hidden], [hidden] {display:none!important}
+.lead {color:var(--soft);max-width:840px;margin:10px 0 24px}
+.stats,.duo,.trio,.cards {display:grid;gap:16px;margin:18px 0}
+.duo {grid-template-columns:1fr 1fr}
+.trio {grid-template-columns:repeat(3,1fr)}
+.stats {grid-template-columns:repeat(4,1fr);margin-top:0}
+.cards {grid-template-columns:1fr 1fr}
+.box, .stats div, .card {min-width:0;background:white;border:1px solid var(--line);border-radius:13px;padding:23px}
+.stats div {padding:17px 19px}
+.stats dd {font:500 clamp(30px,3vw,40px)/1.26 Georgia,serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.stats dt {color:var(--jade)}
+.stats p,small,.hint,figcaption {color:var(--soft);font-size:14px}
+.card {display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-decoration:none;color:var(--ink);border-top:3px solid var(--jade)}
+.card:nth-child(even) {border-top-color:var(--blue)}
+.card:hover {background:#fbffff;box-shadow:0 5px 18px #24434c0b}
+.card p,.box p {color:#405967}
+.card .more {font-weight:600;color:var(--jade);margin-top:auto;padding-top:4px;font-size:14px}
+.card h3 {font-size:21px}
+.card .index {margin:0}
+.card .bars {width:100%;margin:0 0 3px}
+.box+.box, .box+.note,.note+.box {margin-top:16px}
+.duo .box,.trio .box {margin:0}
+.box h3+p,.box p+p,summary+p {margin-top:9px}
+.box .row {margin-bottom:14px}
+.note {background:#e4f2ef;border-left:4px solid var(--jade);border-radius:0 10px 10px 0;padding:17px 20px;margin:18px 0}
+.note.warm {background:#fcf2e2;border-color:#c58131}
+.note strong {color:#11383f}
+.controls {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.controls label {font-size:14px;font-weight:600}
+.segment {display:flex;gap:4px;padding:4px;border-radius:10px;background:#e4ecee;flex-wrap:wrap}
+.segment button {background:transparent;border:0;padding:7px 12px;border-radius:7px;color:#435d66}
+.segment button[aria-pressed=true] {color:white;background:var(--deep)}
+.big {font:400 36px/1.3 Georgia,serif;letter-spacing:-.02em;margin:8px 0 4px;color:var(--jade)}
+.bars {display:grid;gap:13px;margin:18px 0 12px}
+.bar {display:grid;grid-template-columns:minmax(95px,1.16fr) 2.12fr 67px;gap:10px;align-items:center;line-height:1.25;font-size:14px}
+.bar b, td, .numeric {font-variant-numeric:tabular-nums}
+.bar b {text-align:right;font-size:15px}
+.rail {height:13px;border-radius:3px;background:#edf1f3;position:relative}
+.rail i {height:100%;background:var(--jade);border-radius:3px;display:block}
+.rail.center:after {content:"";position:absolute;left:50%;top:-4px;height:21px;width:1px;background:#879aa1}
+.center i {position:absolute;top:0}
+.legend {gap:15px;margin:10px 0;color:var(--soft);font-size:14px}
+.dot {display:inline-block;height:10px;width:10px;background:var(--jade);border-radius:3px;margin-right:6px}
+.stack {display:flex;height:27px;overflow:hidden;border-radius:5px;background:var(--paper);margin:15px 0}
+.stack span {display:block}
+.scroll {overflow-x:auto;margin:12px 0}
+table {border-collapse:collapse;width:100%;font-size:14px;line-height:1.4}
+th,td {text-align:right;padding:11px 9px;white-space:nowrap;border-bottom:1px solid var(--line)}
+th {font-size:13px;color:#526975;background:#f3f7f7;font-weight:600}
+th:first-child,td:first-child {text-align:left}
+td:first-child {font-weight:600}
+td:first-child, th:first-child {padding-left:8px}
+tr:last-child td {border:0}
+tbody tr:hover {background:#f2f8f6}
+.accent {color:var(--jade);font-weight:650}
+.neg {color:var(--rust);font-weight:650}
+code {font:14px/1.5 Consolas,monospace;background:#e8efef;padding:1px 4px;white-space:normal;overflow-wrap:anywhere}
+details {border-top:1px solid var(--line);margin-top:16px;padding:15px 0 0}
+summary {cursor:pointer;color:var(--jade);font-weight:600}
+li+li {margin-top:8px}
+input[type=range] {width:100%;accent-color:var(--jade);cursor:pointer;margin:12px 0}
+.curve {display:flex;gap:8px;height:177px;align-items:flex-end;margin-top:15px;padding:0 4px}
+.curve button {flex:1;min-width:0;padding:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;border:0;background:transparent;gap:5px;font-weight:500;color:var(--soft);font-size:13px}
+.curve i {width:100%;max-width:54px;background:#a6ccc5;border-radius:5px 5px 0 0}
+.curve button[aria-pressed=true] i {background:var(--jade)}
+.curve button[aria-pressed=true] {font-weight:700;color:var(--jade)}
+.curve button:hover i {background:#548c82}
+footer {color:var(--soft);border-top:1px solid var(--line);padding:21px 0;font-size:14px}
+@media(max-width:950px) {
+  .wave {display:none}
+  .stats {grid-template-columns:repeat(2,1fr)}
+  .duo,.trio {grid-template-columns:1fr}
+  .box,.card {padding:18px}
+}
+@media(max-width:690px) {
+  .cards {grid-template-columns:1fr}
+  .stats,.duo,.trio {gap:10px}
+  .mast small {display:none}
+  .stats div {padding:12px}
+  .stats p {font-size:13px}
+  .deck {padding:22px 0}
+  section {padding-top:19px}
+  .segment button {font-size:13px;padding:7px 9px}
+  .bar {grid-template-columns:minmax(85px,1.1fr) 1fr 57px;gap:7px}
+  .bar b {font-size:14px}
+  .box,.card {padding:15px}
+  .curve {gap:5px}
+  .legend {gap:9px}
+}
+@media print {
+  body {background:white;font-size:11pt}
+  header,.mast,header .deck p {color:#111;background:white}
+  .mast small,.meta,nav,button,.controls,.more,.wave,footer {display:none}
+  section[hidden],section {display:block!important;page-break-before:always;padding:0}
+  section:first-child {page-break-before:avoid}
+  .box,.card,.note,.stats {break-inside:avoid}
+  .curve button {display:flex}
+  .scroll {overflow:visible}table,th,td {font-size:9pt;white-space:normal;padding:4px}
+  * {print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="wrap">
+  <div class="mast"><div><strong>CoSynth</strong><small>IFT-7030 · Université Laval</small></div>
+    <button id="print" type="button">Imprimer le bilan</button></div>
+  <div class="deck"><div>
+    <div class="meta">Résultats expérimentaux · 23 décembre 2026</div>
+    <h1>De la parole à l’ambiance</h1>
+    <p>Qu’est-ce qui fait qu’une voix et une ambiance vont bien ensemble ? On compare les sons générés, les notes humaines et les décisions des juges automatiques.</p>
+  </div><div class="wave" aria-hidden="true" id="wave"></div></div>
+</div>
+</header>
+<nav aria-label="Sections"><div class="wrap">
+  <a href="#bilan">Bilan</a><a href="#ecoute">Écoute humaine</a>
+  <a href="#generation">Génération</a><a href="#ridge">Sélecteur Ridge</a>
+  <a href="#juges">Juges et biais</a><a href="#mesures">Comparaisons</a><a href="#methode">Méthode</a>
+</div></nav>
+<main class="wrap">
+<section id="bilan">
+  <dl class="stats">
+    <div><dt>Test interne</dt><dd>4 075</dd><p>2 220 scènes distinctes</p></div>
+    <div><dt>Test public</dt><dd>100</dd><p>entrées par direction</p></div>
+    <div><dt>Écoute humaine</dt><dd>300</dd><p>5 parcours de 60 extraits</p></div>
+    <div><dt>Duels internes</dt><dd>16 300</dd><p>2 juges × 2 ordres par entrée</p></div>
+  </dl>
+  <h2>Quatre résultats à retenir</h2>
+  <p class="lead">Chaque comparaison répond à une question différente. Ouvrir une rubrique pour changer de mesure, examiner les écarts et vérifier la taille de l’échantillon.</p>
+  <div class="cards">
+    <a class="card" href="#ecoute">
+      <div class="index">01 · Notes humaines sur 100</div>
+      <h3>Pour la parole, les trois premières moyennes se tiennent en moins d’un point.</h3>
+      <div id="topVoice" class="bars"></div>
+      <p>Les trois scores sont proches. Avec cinq parcours et six scènes de parole, le classement reste exploratoire.</p>
+      <span class="more">Comparer les cinq critères et les scènes →</span>
+    </a>
+    <a class="card" href="#generation">
+      <div class="index">02 · Ambiances sur 1 878 entrées</div>
+      <h3>La régression suit mieux la référence. Le flow reproduit mieux la distribution des sons.</h3>
+      <div id="topSound" class="bars"></div>
+      <p>Un score CLAP plus élevé indique une plus grande similarité avec la référence. Pour la distance FAD, le flow obtient 1,72 contre 3,48 pour la régression. Une valeur faible est alors préférable.</p>
+      <span class="more">Explorer les deux directions →</span>
+    </a>
+    <a class="card" href="#ridge">
+      <div class="index">03 · Choix parmi quatre ambiances</div>
+      <h3>Ridge améliore légèrement la similarité CLAP du flow.</h3>
+      <div class="big">+0,0073</div>
+      <p>L’intervalle à 95 % va de +0,0016 à +0,0128. Avec WavLM, le gain reste incertain. L’étude d’écoute qui teste Ridge attend ses premières notes.</p>
+      <span class="more">Changer d’évaluateur →</span>
+    </a>
+    <a class="card" href="#juges">
+      <div class="index">04 · Fiabilité des duels</div>
+      <h3>Voxtral choisit A même quand on échange les deux sons.</h3>
+      <div class="big">8 150 fois sur 8 150</div>
+      <p>Avec les mêmes fichiers dans le même ordre, changer la dernière phrase de la consigne modifie de 26 à 40 verdicts sur 48 selon le juge. On écarte les duels du classement.</p>
+      <span class="more">Vérifier les réponses A, B et égalité →</span>
+    </a>
+  </div>
+  <div class="note"><strong>Ce qu’on peut défendre dans le rapport.</strong> Les résultats dépendent de la mesure retenue. La similarité d’une paire, la distribution des sons et la préférence d’écoute apportent trois points de vue complémentaires. Aucun score global ne les additionne.</div>
+</section>
+<section id="ecoute" hidden>
+  <div class="tag">01 · Évaluation à l’aveugle</div>
+  <h2>Quelles notes ont reçu les extraits ?</h2>
+  <p class="lead">Les cinq parcours couvrent les mêmes douze scènes, six par direction. Pour chacune, elle a entendu cinq réponses dans un ordre variable, dont une référence cachée. Les 300 notes proviennent de cinq parcours complets.</p>
+  <div class="controls">
+    <div class="segment" id="humanDir"></div>
+    <label for="measure">Mesure</label><select id="measure"></select>
+    <label for="scene" id="sceneLabel">Scène</label><select id="scene"></select>
+  </div>
+  <div class="duo">
+    <div class="box">
+      <h3 id="humanTitle"></h3>
+      <div class="bars" id="humanBars"></div>
+      <p class="hint" id="humanCaption"></p>
+    </div>
+    <div class="box">
+      <h3>À quoi correspond la note ?</h3>
+      <p id="measureText"></p>
+      <div class="note" id="humanTake"></div>
+      <p class="hint">La note globale est donnée directement sur 100. Les cinq critères sont notés séparément de 1 à 5. Le classement peut varier selon le critère choisi.</p>
+    </div>
+  </div>
+  <div class="box" id="scenesBox">
+    <h3>Pourquoi la moyenne peut surprendre</h3>
+    <div class="controls">
+      <label for="first">Premier système</label><select id="first"></select>
+      <label for="second">Comparé à</label><select id="second"></select>
+    </div>
+    <div id="sceneDifferences"></div>
+    <p id="sceneComment" class="hint"></p>
+  </div>
+  <div class="note warm"><strong>La deuxième étude est distincte.</strong> Elle compare le choix initial à Ridge. Un parcours comporte 66 fichiers à noter, dont certains comptent pour deux systèmes. Aucun parcours ni vote Ridge n’était enregistré au moment du bilan. Les résultats de la première étude ne permettent donc aucune conclusion humaine sur Ridge.</div>
+</section>
+<section id="generation" hidden>
+  <div class="tag">02 · Génération et sélection</div>
+  <h2>Deux façons de compléter une scène</h2>
+  <p class="lead">Le score LAION-CLAP mesure la proximité entre deux représentations numériques. En parole, il relie l’ambiance au texte retranscrit. Pour les ambiances, il compare le son généré à la référence.</p>
+  <div class="box">
+    <h3>Ambiance → parole · 2 197 entrées</h3>
+    <p>Pour une ambiance de départ, on retrouve cinq scènes voisines. Llama écrit des répliques, CosyVoice les prononce et le modèle de compatibilité choisit une prise. Déplacer le curseur pour limiter les choix aux premiers candidats disponibles.</p>
+    <div class="duo">
+      <div>
+        <div class="curve" id="curve" aria-label="Score CLAP selon le nombre de candidats"></div>
+        <input id="count" type="range" min="1" max="8" value="8" step="1" aria-label="Nombre de candidats">
+        <p class="hint">Nombre de candidats · échelle CLAP de 0 à 0,30</p>
+      </div>
+      <div>
+        <p class="tag" id="countLabel"></p><div class="big" id="curveScore"></div>
+        <p id="curveDelta"></p>
+        <p class="hint">Passer de quatre à huit candidats donne +0,0178 en moyenne. L’intervalle à 95 % va de +0,0130 à +0,0228.</p>
+      </div>
+    </div>
+    <p class="hint">Cette analyse est exploratoire. Le nombre de candidats a été examiné sur le test. Les résultats de deux à sept candidats sont reconstruits à partir des scores arrondis. À huit, on reprend le choix enregistré.</p>
+  </div>
+  <div class="trio">
+    <div class="box"><h3>Transcription</h3><div id="wer" class="big"></div><p>409 erreurs sur 34 229 mots entre le texte choisi et la transcription Whisper. Cet indicateur porte sur l’intelligibilité.</p></div>
+    <div class="box"><h3>Réemploi des exemples</h3><div class="big">0 / 17 576</div><p>Aucune réplique candidate ne recopie intégralement un de ses cinq voisins après normalisation. Une réplique retenue correspond à une autre phrase de l’entraînement.</p></div>
+    <div class="box"><h3>Qualité vocale estimée</h3><div class="big" id="mos"></div><p>UTMOS puis DNSMOS sur les 2 197 voix retenues. Ce sont deux estimations automatiques de la qualité sonore.</p></div>
+  </div>
+  <div class="box">
+    <h3>Parole → ambiance · mesures de corpus</h3>
+    <p>Whisper et CLAP encodent la phrase. La régression prédit un vecteur unique, rendu quatre fois avec des graines différentes. Le flow transforme quatre tirages de bruit en vecteurs. AudioLDM produit les sons et le sélecteur initial en conserve un.</p>
+    <div class="controls"><div class="segment" id="corpusScope"></div></div>
+    <div id="corpusTable"></div><p id="corpusComment"></p>
+    <details><summary>Interpréter les mesures de corpus</summary>
+      <p>Le FAD et le KAD comparent deux distributions de représentations audio. Des distances plus faibles indiquent un meilleur rapprochement des distributions. L’Inception Score (IS) résume la confiance et la diversité des prédictions d’un classifieur. Une valeur plus élevée est recherchée. Les trois mesures dépendent de l’échantillon.</p>
+      <p>Les comparaisons se font dans la même colonne sur le même ensemble. Une distribution proche des références peut rester mal alignée avec certaines phrases.</p>
+    </details>
+  </div>
+</section>
+<section id="ridge" hidden>
+  <div class="tag">03 · Sélection à génération constante</div>
+  <h2>Ridge choisit-il une meilleure ambiance ?</h2>
+  <p class="lead">Les deux sélecteurs reçoivent les mêmes quatre sons pour chaque phrase. On change la règle qui les classe. Les cinq poids Ridge sont ajustés sur 64 phrases de validation, sans recoupement avec les 1 878 entrées de test.</p>
+  <div class="controls"><div class="segment" id="ridgeMetric"></div></div>
+  <div class="duo" id="ridgePanels"></div>
+  <div id="ridgeExplanation" class="note"></div>
+  <div class="box"><h3>Que mesure le sélecteur ?</h3>
+    <p>Le choix initial repose sur la compatibilité entre la phrase et le son. Ridge combine cette compatibilité avec quatre autres indices de proximité, calculés à partir de la prédiction de la régression, de la transcription, des autres candidats et de l’ambiance moyenne d’entraînement.</p>
+    <p>La référence de test sert à mesurer les résultats une fois les décisions prises. Le choix d’un candidat ne nécessite aucune réponse des juges A/B.</p>
+    <details><summary>Pourquoi le contrôle WavLM est-il utile ?</summary><p>Le second évaluateur a appris sur des paires distinctes de celles du sélecteur. WavLM y remplace Whisper et la transcription, mais l’encodeur CLAP des ambiances reste commun. Le contrôle est donc partiellement indépendant.</p></details>
+  </div>
+</section>
+<section id="juges" hidden>
+  <div class="tag">04 · Juges automatiques</div>
+  <h2>Le juge suit-il le son ou sa lettre ?</h2>
+  <p class="lead">On présente deux fois chaque paire en inversant les extraits. Un juge qui préfère le même son répond A puis B ou B puis A. S’il répond deux fois A, il change de gagnant. Une réponse T indique une égalité.</p>
+  <div class="controls"><div class="segment" id="duelScope"></div><div class="segment" id="duelDir"></div></div>
+  <div class="box">
+    <h3 id="duelTitle"></h3><p id="duelInfo"></p>
+    <div id="duelBars" class="duo"></div>
+    <div id="duelPairs"></div>
+    <p class="hint">La barre compte les réponses. Le tableau compte les paires. Deux passages où la même lettre gagne peuvent donner un résultat agrégé de 50 % pour chaque système, même si le juge change toujours de gagnant.</p>
+  </div>
+  <div class="box">
+    <h3>Que se passe-t-il si seule la consigne change ?</h3>
+    <p>Sur 24 autres scènes, on conserve exactement les sons et leur ordre. La dernière phrase énumère les choix dans l’ordre A, B, T puis dans l’ordre B, A, T. Chaque configuration comporte deux présentations par scène.</p>
+    <div id="probeTable"></div>
+    <div class="controls"><label for="probe">Examiner un juge</label>
+      <select id="probe"><option value="voxtral">Voxtral Mini 3B</option><option value="qwen25">Qwen2.5-Omni 3B</option><option value="gemma4">Gemma 4 E2B</option></select>
+    </div>
+    <div id="probeDetail"></div>
+    <p class="hint">Lors des contrôles explicites, les trois modèles ont produit B puis T sur demande dans 12 essais sur 12 pour chaque lettre. Le programme accepte ces réponses. La formulation a un effet mesurable, sans que ce test permette d’en isoler toutes les causes. Pour les duels, Gemma a participé au diagnostic de formulation sur échantillon. Les 16 300 réponses du test interne complet proviennent de Qwen et de Voxtral.</p>
+  </div>
+  <div class="box">
+    <h3>Les juges classent-ils les extraits comme les humains ?</h3>
+    <p>Chaque juge attribue cinq notes à chaque sortie. Le premier panel combine les notes normalisées de Qwen et de Voxtral. Le second ajoute Gemma, avec le même poids pour chaque juge. Le tableau indique la corrélation de rang de Spearman avec la note globale humaine, sur 30 extraits par direction, référence comprise.</p>
+    <div id="agreement"></div>
+    <p class="hint">Une corrélation proche de 1 indique des classements semblables. La colonne « Entre humains » donne la moyenne des dix corrélations entre paires de parcours. Les juges sont comparés à la moyenne humaine. Les 30 extraits ne couvrent que six scènes par direction.</p>
+  </div>
+  <div class="note warm"><strong>Décision pour l’analyse.</strong> Les duels servent à documenter le biais. Ils sont exclus du classement. Les trois juges ont fourni 900 notes sur les 60 extraits et 36 contrôles séparés. Avec Gemma, l’accord observé avec les notes humaines change peu pour la parole et diminue pour les ambiances sur ce pilote.</div>
+</section>
+<section id="mesures" hidden>
+  <div class="tag">05 · Données appariées</div>
+  <h2>Quels écarts résistent aux contrôles ?</h2>
+  <p class="lead">Chaque ligne compare deux résultats sur exactement les mêmes entrées. Une différence positive favorise le premier système pour ces mesures. Les résultats des auteurs sont disponibles sur les 100 entrées publiques de chaque direction.</p>
+  <div class="box">
+    <div class="controls"><div class="segment" id="contrastScope"></div><div class="segment" id="contrastDir"></div></div>
+    <div id="contrastTable"></div><p id="contrastNote"></p>
+    <details open><summary>Comment lire le tableau</summary>
+    <p>Les deux moyennes et leur écart sont arrondis séparément. L’intervalle à 95 % porte sur l’écart des moyennes après 10 000 rééchantillonnages par entrée. Si l’intervalle traverse zéro, les données restent compatibles avec un petit avantage de l’un ou l’autre système.</p>
+    <p>La dernière colonne donne la valeur p d’un test de Wilcoxon bilatéral sur les rangs, corrigée par Holm pour les 16 comparaisons. Les intervalles individuels et les tests corrigés peuvent donc conduire à des lectures différentes. Le seuil indicatif est 0,05. La comparaison à un choix au hasard utilise la moyenne des candidats de chaque scène.</p>
+    </details>
+  </div>
+  <div class="box">
+    <h3>Le filtrage TTAS modifie-t-il le niveau de départ ?</h3>
+    <p>On applique l’évaluateur WavLM aux paires de référence avant et après filtrage, parmi les 2 277 paires du test brut. La dernière colonne mesure l’écart entre les paires retenues et l’ensemble initial.</p>
+    <div id="filterTable"></div>
+    <p class="hint">Les paires retenues ont en moyenne un score de compatibilité plus élevé, surtout en parole vers ambiance. Il faudra un corpus indépendant pour déterminer si les résultats se maintiennent hors de TTAS.</p>
+  </div>
+</section>
+<section id="methode" hidden>
+  <div class="tag">06 · Portée et sources</div>
+  <h2>Comment les résultats ont été construits</h2>
+  <div class="duo">
+    <div class="box"><h3>Ce qui est terminé</h3><ul>
+      <li>Génération dans les deux directions sur le test filtré, 2 197 entrées pour la parole et 1 878 pour les ambiances. Les deux directions partagent 1 855 identifiants.</li>
+      <li>Comparaison appariée avec les fichiers publiés par les auteurs sur 100 entrées par direction, comprises dans le test.</li>
+      <li>Comparaison des deux sélecteurs sur les mêmes ambiances et vérification avec WavLM.</li>
+      <li>Étude initiale analysée sur cinq parcours complets. Trois juges locaux ont aussi noté les 60 extraits selon cinq critères.</li>
+      <li>16 300 réponses aux duels internes, 96 contrôles séparés et diagnostic de formulation avec trois modèles.</li>
+    </ul></div>
+    <div class="box"><h3>Ce qui reste ouvert</h3><ul>
+      <li>Recueillir les écoutes Ridge et les analyser séparément. Seulement quatre scènes changent pour la régression et deux pour le flow.</li>
+      <li>Limiter les conclusions humaines au pilote. Les mêmes personnes évaluent plusieurs extraits et chaque direction ne comporte que six scènes.</li>
+      <li>Le panel prévu avec Qwen3-Omni 30B, Gemini et OpenAI Audio reste à tester. Les trois juges locaux sont Qwen2.5-Omni 3B, Voxtral Mini 3B et Gemma 4 E2B.</li>
+      <li>La présélection AudioCaps prépare une expérience indépendante. Les résultats présentés portent sur TTAS.</li>
+      <li>Reporter les effectifs à jour dans le manuscrit, distinguer résultats exploratoires et comparaisons publiques et vérifier les tableaux.</li>
+    </ul></div>
+  </div>
+  <div class="box">
+    <h3>Origine des chiffres</h3>
+    <p>Ce bilan présente une synthèse des résultats disponibles au 23 décembre 2026. Il fonctionne hors ligne. Les chemins ci-dessous permettent de retrouver les calculs sur le poste d’expérimentation.</p>
+    <ul>
+      <li>Écoutes et accord avec les juges · <code>scripts/listening_snapshot.py</code> et <code>outputs/local_pilot/audio_panel/completed_05/aggregate.json</code>. Une correction remplace la note précédente pour le même extrait. Seuls les parcours complets entrent dans les moyennes.</li>
+      <li>Sélection et test public · fichiers <code>ablation_*_test.json</code> et <code>*_public_scores.json</code> dans le répertoire <code>compare</code> des résultats. Nos sorties pour les 100 cas sont les extraits du test complet, afin de garder les mêmes rendus.</li>
+      <li>Ridge · <code>selector/test_summary.json</code> et <code>wavlm_eval/selector_summary.json</code> sous <code>outputs/local_pilot</code>. Le filtrage utilise <code>wavlm_eval/reference_summary.json</code>.</li>
+      <li>Juges · notes individuelles dans <code>results/juges/accord.json</code>, calculées par <code>scripts/analyze_audio_panel.py</code>. Duels et formulation · synthèses <code>duels_own/summary.json</code>, <code>duels_public/summary.json</code> et <code>prompt_probe/summary.json</code> dans le même dossier.</li>
+      <li>Mesures de corpus · résumés des traitements <code>mlsp_eval_s2a/stages/s2a</code> et <code>mlsp_eval/stages/a2s</code>. Les références de transcription proviennent des textes choisis dans le manifeste des huit candidats.</li>
+    </ul>
+    <div class="controls"><button id="saveScores">Exporter les 16 comparaisons</button><button id="saveHuman">Exporter les moyennes humaines</button></div>
+    <p class="hint">Les exports CSV ne contiennent ni code de reprise, ni nom, ni commentaire individuel.</p>
+  </div>
+</section>
+</main>
+<footer><div class="wrap row"><span>CoSynth · IFT-7030 · Synthèse des expériences</span><a href="#bilan">Retour au bilan ↑</a></div></footer>
+<script id="numbers" type="application/json">{"human":{"complete":5,"partial":0,"ratings":300,"ridge":{"complete":0,"partial":0,"ratings":0,"per_listener":66,"comparisons":[{"baseline":"ours","ridge":"regression_selector","scenes":6,"changed":4,"delta":null,"changed_delta":null,"wins":0,"ties":0,"losses":0},{"baseline":"flow","ridge":"flow_selector","scenes":6,"changed":2,"delta":null,"changed_delta":null,"wins":0,"ties":0,"losses":0}]},"a2s":{"means":{"reference":{"overall":66,"target_modality":3.9,"perceptual_quality":3.533333333333333,"scenario_plausibility":3.3,"controlled_detail":3.3666666666666667,"expressive_delivery":3.2666666666666666},"ours":{"overall":65.16666666666667,"target_modality":3.966666666666667,"perceptual_quality":3.8666666666666667,"scenario_plausibility":3.066666666666667,"controlled_detail":3.2333333333333334,"expressive_delivery":2.966666666666667},"paper_hierarchical":{"overall":31.666666666666668,"target_modality":2.3333333333333335,"perceptual_quality":1.8666666666666667,"scenario_plausibility":1.9333333333333333,"controlled_detail":1.9666666666666666,"expressive_delivery":1.8666666666666667},"paper_flat":{"overall":31.633333333333333,"target_modality":2.2666666666666666,"perceptual_quality":1.8,"scenario_plausibility":1.8666666666666667,"controlled_detail":1.9333333333333333,"expressive_delivery":1.6666666666666667},"paper_cascade":{"overall":65.33333333333333,"target_modality":3.7666666666666666,"perceptual_quality":3.6333333333333333,"scenario_plausibility":3.3666666666666667,"controlled_detail":3.3333333333333335,"expressive_delivery":3}},"correlations":{"qwen25":0.25392234640534445,"voxtral":0.4377434315331398,"panel":0.3963503058263965,"gemma4":0.016690776494654544,"panel_3":0.41949484923231756,"human":0.6669698016951351},"pairs":{"reference-ours":[3,0,3],"reference-paper_hierarchical":[6,0,0],"reference-paper_flat":[6,0,0],"reference-paper_cascade":[4,0,2],"ours-paper_hierarchical":[6,0,0],"ours-paper_flat":[6,0,0],"ours-paper_cascade":[2,0,4],"paper_hierarchical-paper_flat":[3,1,2],"paper_hierarchical-paper_cascade":[0,0,6],"paper_flat-paper_cascade":[0,0,6]},"scenes":6},"s2a":{"means":{"reference":{"overall":59.63333333333333,"target_modality":3.7,"perceptual_quality":3.2666666666666666,"scenario_plausibility":3.3333333333333335,"controlled_detail":3.1333333333333333,"acoustic_fit":3.066666666666667},"ours":{"overall":56.46666666666667,"target_modality":3.4,"perceptual_quality":2.9,"scenario_plausibility":3.066666666666667,"controlled_detail":2.8333333333333335,"acoustic_fit":3.1333333333333333},"flow":{"overall":54.93333333333333,"target_modality":3.3666666666666667,"perceptual_quality":2.8,"scenario_plausibility":3.066666666666667,"controlled_detail":2.8666666666666667,"acoustic_fit":2.7},"paper_direct":{"overall":51.63333333333333,"target_modality":3.1,"perceptual_quality":2.6333333333333333,"scenario_plausibility":2.6666666666666665,"controlled_detail":2.6333333333333333,"acoustic_fit":2.466666666666667},"paper_cascade":{"overall":54.93333333333333,"target_modality":3.3,"perceptual_quality":2.7333333333333334,"scenario_plausibility":3.1333333333333333,"controlled_detail":2.966666666666667,"acoustic_fit":2.933333333333333}},"correlations":{"qwen25":0.5406608109993847,"voxtral":-0.19156747253928816,"panel":0.3108243427844199,"gemma4":-0.16397819658705617,"panel_3":0.10234731401634443,"human":0.42536713273668636},"pairs":{"reference-ours":[4,0,2],"reference-flow":[4,1,1],"reference-paper_direct":[2,0,4],"reference-paper_cascade":[3,0,3],"ours-flow":[1,0,5],"ours-paper_direct":[3,0,3],"ours-paper_cascade":[3,0,3],"flow-paper_direct":[3,0,3],"flow-paper_cascade":[3,0,3],"paper_direct-paper_cascade":[2,0,4]},"scenes":6}},"contrasts":[{"direction":"a2s","label":"8 candidats − premier","n":2197,"metric":"CLAP","left":0.2915813837050523,"right":0.22915648611743286,"delta":0.06242489758761949,"ci":[0.05542674783796086,0.06958574305871643],"p":8.002275677218853e-56,"holm":1.200341351582828e-54},{"direction":"a2s","label":"8 candidats − hasard","n":2197,"metric":"CLAP","left":0.2915813837050523,"right":0.2272908056440601,"delta":0.06429057806099225,"ci":[0.059336111743286304,0.06943198680018207],"p":1.3422995003561987e-109,"holm":2.147679200569918e-108},{"direction":"a2s","label":"8 candidats − 4 candidats","n":2197,"metric":"CLAP","left":0.2915813837050523,"right":0.27378634501593074,"delta":0.017795038689121526,"ci":[0.01297812926718252,0.0228108705052344],"p":3.3528739152684146e-12,"holm":4.0234486983220976e-11},{"direction":"a2s","label":"8 candidats − référence","n":2197,"metric":"CLAP","left":0.2915813837050523,"right":0.2873846153846154,"delta":0.004196768320436961,"ci":[-0.004397250796540737,0.012877446517979061],"p":0.4001244412732212,"holm":1},{"direction":"s2a","label":"Flow − hasard","n":1878,"metric":"CLAP","left":0.46670750798722044,"right":0.4300059637912673,"delta":0.03670154419595314,"ci":[0.03147478434504792,0.04198634984025559],"p":2.8839505056959126e-40,"holm":3.7491356574046866e-39},{"direction":"s2a","label":"Régression − hasard","n":1878,"metric":"CLAP","left":0.5274333333333333,"right":0.5251399361022364,"delta":0.0022933972310969124,"ci":[-8.288871139510119e-05,0.004681628061767836],"p":0.008529311341580128,"holm":0.06823449073264103},{"direction":"s2a","label":"Régression − flow","n":1878,"metric":"CLAP","left":0.5274333333333333,"right":0.46670750798722044,"delta":0.060725825346112886,"ci":[0.05239056043663472,0.06902882854100106],"p":9.139190850663808e-44,"holm":1.2794867190929331e-42},{"direction":"a2s","label":"8 candidats − cascade","n":100,"metric":"CLAP","left":0.281513,"right":0.253809,"delta":0.027703999999999996,"ci":[-0.0209042,0.07645102499999998],"p":0.2787763214683321,"holm":1},{"direction":"a2s","label":"8 candidats − direct plat","n":100,"metric":"CLAP","left":0.281513,"right":0.20045700000000002,"delta":0.08105599999999999,"ci":[0.036749849999999994,0.12426762499999996],"p":0.0004137419974298486,"holm":0.003723677976868637},{"direction":"a2s","label":"8 candidats − direct hiérarchique","n":100,"metric":"CLAP","left":0.281513,"right":0.19451000000000002,"delta":0.087003,"ci":[0.043425125,0.12929102499999998],"p":0.0002470929509989357,"holm":0.0024709295099893573},{"direction":"s2a","label":"Régression − cascade","n":100,"metric":"CLAP","left":0.534579,"right":0.430048,"delta":0.10453099999999999,"ci":[0.056790125,0.15140645],"p":6.460325535698146e-05,"holm":0.000710635808926796},{"direction":"s2a","label":"Régression − direct","n":100,"metric":"CLAP","left":0.534579,"right":0.5213519999999999,"delta":0.013227000000000004,"ci":[-0.025004250000000006,0.05103729999999998],"p":0.3496726883415898,"holm":1},{"direction":"s2a","label":"Flow − cascade","n":100,"metric":"CLAP","left":0.46723099999999995,"right":0.430048,"delta":0.03718300000000001,"ci":[-0.010483275000000004,0.08570317499999996],"p":0.14205801514612257,"holm":0.7102900757306129},{"direction":"s2a","label":"Flow − direct","n":100,"metric":"CLAP","left":0.46723099999999995,"right":0.5213519999999999,"delta":-0.054121000000000016,"ci":[-0.0957252,-0.01321805000000002],"p":0.013494762412847678,"holm":0.09446333688993375},{"direction":"a2s","label":"8 candidats − cascade","n":100,"metric":"UTMOS","left":3.52869140625,"right":3.4976953125,"delta":0.03099609375,"ci":[-0.0385947265625,0.10519580078124999],"p":0.5976427433944764,"holm":1},{"direction":"a2s","label":"8 candidats − cascade","n":100,"metric":"DNSMOS","left":3.402941549224508,"right":3.3584776884637675,"delta":0.04446386076078,"ci":[0.002103751622801501,0.08757159369720596],"p":0.07105582109513768,"holm":0.42633492657082606}],"unique":2220,"overlap":1855,"curve":[0.22915648611743286,0.2566815657715066,0.266625989986345,0.2737863450159308,0.2788235776058261,0.2820725534820209,0.2864193445607647,0.2915813837050523],"mos":{"utmos":3.532797742660446,"dnsmos":3.410643944452368},"ridge":{"clap":{"flow":{"n":1878,"k":4,"baseline":0.4667080702330556,"proposed":0.4739758159089496,"delta":0.007267745675894018,"delta_ci95":[0.0016489921388559983,0.012797044314388521],"changes":882,"gains":472,"losses":410,"ties":0,"random":0.43000670251578116,"oracle":0.56837513854259},"regression":{"n":1878,"k":4,"baseline":0.5274331277219977,"proposed":0.5287946958553058,"delta":0.0013615681333080552,"delta_ci95":[-0.0014570087240004656,0.00419336150803145],"changes":1036,"gains":525,"losses":511,"ties":0,"random":0.5251402931027965,"oracle":0.58360813716}},"wavlm":{"flow":{"n":1878,"k":4,"baseline":0.7295743329896809,"proposed":0.7249003796331402,"delta":-0.004673953356540686,"delta_ci95":[-0.011189572666811382,0.0015435275580799465],"changes":882,"gains":433,"losses":449,"ties":0,"random":0.6641127696013845,"oracle":0.8163973243313983},"regression":{"n":1878,"k":4,"baseline":0.7904274212761809,"proposed":0.7932946222166791,"delta":0.002867200940498275,"delta_ci95":[-0.0008254013600520177,0.00652017785480228],"changes":1036,"gains":542,"losses":494,"ties":0,"random":0.7765537208001724,"oracle":0.8432663487859617}}},"duels":{"internal":{"a2s":{"voxtral":{"letters":{"A":4394,"B":0,"T":0},"n_scenes":2197,"winner_changed":2197,"same_winner":0,"one_tie":0,"two_ties":0},"qwen25":{"letters":{"A":133,"B":2515,"T":1746},"n_scenes":2197,"winner_changed":1095,"same_winner":18,"one_tie":422,"two_ties":662}},"s2a":{"voxtral":{"letters":{"A":3756,"B":0,"T":0},"n_scenes":1878,"winner_changed":1878,"same_winner":0,"one_tie":0,"two_ties":0},"qwen25":{"letters":{"A":3,"B":3753,"T":0},"n_scenes":1878,"winner_changed":1877,"same_winner":1,"one_tie":0,"two_ties":0}}},"public":{"a2s":{"voxtral":{"letters":{"A":200},"n_scenes":100,"winner_changed":100,"same_winner":0,"one_tie":0,"two_ties":0},"qwen25":{"letters":{"A":12,"B":99,"T":89},"n_scenes":100,"winner_changed":45,"same_winner":2,"one_tie":17,"two_ties":36}},"s2a":{"voxtral":{"letters":{"A":200},"n_scenes":100,"winner_changed":100,"same_winner":0,"one_tie":0,"two_ties":0},"qwen25":{"letters":{"B":200},"n_scenes":100,"winner_changed":100,"same_winner":0,"one_tie":0,"two_ties":0}}}},"probes":{"voxtral":{"n":48,"before":{"A":48},"after":{"B":36,"A":12},"changes":36,"flips":36,"one_tie":0,"scenes":18},"qwen25":{"n":48,"before":{"T":8,"B":40},"after":{"T":27,"A":21},"changes":40,"flips":21,"one_tie":19,"scenes":21},"gemma4":{"n":48,"before":{"A":48},"after":{"B":26,"A":22},"changes":26,"flips":26,"one_tie":0,"scenes":15}},"filters":{"a2s":{"all":{"n":2277,"mean":0.6718838002424741},"kept":{"n":2197,"mean":0.6745202205015425},"excluded":{"n":80,"mean":0.5994811088778078},"excluded_scored":{"n":80,"mean":0.5994811088778078},"unscored":{"n":0,"mean":null},"kept_minus_all":{"delta":0.002636420259068406,"ci95":[0.0006279071018286397,0.004718243635715718]},"kept_minus_all_scored":{"delta":0.002636420259068406,"ci95":[0.0006279071018286397,0.004718243635715718]}},"s2a":{"all":{"n":2277,"mean":0.6718838002424741},"kept":{"n":1878,"mean":0.6887570989949984},"excluded":{"n":399,"mean":0.5924651158884877},"excluded_scored":{"n":367,"mean":0.6029495933024613},"unscored":{"n":32,"mean":0.4722212655469775},"kept_minus_all":{"delta":0.0168732987525243,"ci95":[0.011845620771259457,0.021913289745691452]},"kept_minus_all_scored":{"delta":0.014027329438379144,"ci95":[0.009304832099295597,0.018883467474722256]}}},"corpus":{"cosynth_flow_f":{"fad":1.7151430395328262,"kad":1.6886591911315918,"inception_score":8.141423409208723},"cosynth_regression_f":{"fad":3.480038389544589,"kad":3.0006051063537598,"inception_score":7.013103699646221},"cosynth_oracle":{"fad":1.1854087765537216,"kad":1.310873031616211,"inception_score":9.089899362583598},"public_cosynth_regression_f":{"fad":6.1079778596909335,"kad":2.473175525665283,"inception_score":4.101417247712971},"public_paper_direct":{"fad":6.148787607175201,"kad":2.094554901123047,"inception_score":4.5195296760044785},"public_paper_cascade":{"fad":9.150009174816432,"kad":2.0578503608703613,"inception_score":4.670758537261948}},"speech":{"errors":409,"words":34229,"copies":0,"matches":1},"scenes":[{"direction":"a2s","scene":1,"system":"reference","n":5,"overall":58.0,"target_modality":3.6,"perceptual_quality":2.8,"scenario_plausibility":3.0,"controlled_detail":3.0,"expressive_delivery":2.4},{"direction":"a2s","scene":1,"system":"ours","n":5,"overall":67.0,"target_modality":3.6,"perceptual_quality":3.6,"scenario_plausibility":3.4,"controlled_detail":3.4,"expressive_delivery":2.6},{"direction":"a2s","scene":1,"system":"paper_hierarchical","n":5,"overall":22.0,"target_modality":2.0,"perceptual_quality":1.4,"scenario_plausibility":1.2,"controlled_detail":1.2,"expressive_delivery":1.6},{"direction":"a2s","scene":1,"system":"paper_flat","n":5,"overall":21.2,"target_modality":2.0,"perceptual_quality":1.4,"scenario_plausibility":1.4,"controlled_detail":1.2,"expressive_delivery":1.4},{"direction":"a2s","scene":1,"system":"paper_cascade","n":5,"overall":47.8,"target_modality":3.6,"perceptual_quality":2.6,"scenario_plausibility":2.6,"expressive_delivery":2.2,"controlled_detail":2.2},{"direction":"a2s","scene":2,"system":"reference","n":5,"overall":76.6,"target_modality":3.8,"perceptual_quality":3.6,"scenario_plausibility":3.8,"controlled_detail":4.0,"expressive_delivery":4.0},{"direction":"a2s","scene":2,"system":"ours","n":5,"overall":68.0,"target_modality":3.8,"perceptual_quality":3.6,"scenario_plausibility":3.0,"controlled_detail":3.0,"expressive_delivery":2.8},{"direction":"a2s","scene":2,"system":"paper_hierarchical","n":5,"overall":41.8,"target_modality":2.6,"perceptual_quality":2.2,"scenario_plausibility":2.6,"controlled_detail":2.6,"expressive_delivery":2.2},{"direction":"a2s","scene":2,"system":"paper_flat","n":5,"overall":58.0,"target_modality":3.0,"perceptual_quality":2.6,"scenario_plausibility":2.8,"controlled_detail":3.0,"expressive_delivery":2.4},{"direction":"a2s","scene":2,"system":"paper_cascade","n":5,"overall":69.4,"target_modality":3.6,"perceptual_quality":3.4,"scenario_plausibility":3.2,"controlled_detail":3.4,"expressive_delivery":3.2},{"direction":"a2s","scene":3,"system":"reference","n":5,"overall":49.2,"target_modality":4.2,"perceptual_quality":3.6,"scenario_plausibility":2.2,"controlled_detail":2.6,"expressive_delivery":3.0},{"direction":"a2s","scene":3,"system":"ours","n":5,"overall":68.2,"target_modality":4.2,"perceptual_quality":4.2,"scenario_plausibility":3.4,"controlled_detail":3.6,"expressive_delivery":3.8},{"direction":"a2s","scene":3,"system":"paper_hierarchical","n":5,"overall":44.6,"target_modality":2.4,"perceptual_quality":2.4,"scenario_plausibility":2.6,"controlled_detail":2.2,"expressive_delivery":2.2},{"direction":"a2s","scene":3,"system":"paper_flat","n":5,"overall":44.6,"target_modality":2.4,"perceptual_quality":2.2,"scenario_plausibility":2.6,"controlled_detail":3.0,"expressive_delivery":2.2},{"direction":"a2s","scene":3,"system":"paper_cascade","n":5,"overall":75.6,"target_modality":4.4,"perceptual_quality":4.2,"scenario_plausibility":4.0,"controlled_detail":4.2,"expressive_delivery":4.0},{"direction":"a2s","scene":4,"system":"reference","n":5,"overall":74.4,"expressive_delivery":3.4,"controlled_detail":3.8,"scenario_plausibility":3.8,"perceptual_quality":3.6,"target_modality":4.0},{"direction":"a2s","scene":4,"system":"ours","n":5,"overall":35.4,"scenario_plausibility":1.2,"controlled_detail":2.2,"expressive_delivery":1.8,"perceptual_quality":3.4,"target_modality":3.4},{"direction":"a2s","scene":4,"system":"paper_hierarchical","n":5,"overall":19.4,"target_modality":2.2,"perceptual_quality":1.6,"controlled_detail":1.6,"scenario_plausibility":1.2,"expressive_delivery":1.2},{"direction":"a2s","scene":4,"system":"paper_flat","n":5,"overall":20.4,"target_modality":2.2,"perceptual_quality":1.6,"scenario_plausibility":1.6,"controlled_detail":1.2,"expressive_delivery":1.2},{"direction":"a2s","scene":4,"system":"paper_cascade","n":5,"overall":57.6,"target_modality":3.4,"perceptual_quality":3.4,"scenario_plausibility":3.2,"controlled_detail":3.2,"expressive_delivery":2.6},{"direction":"a2s","scene":5,"system":"reference","n":5,"overall":59.4,"target_modality":3.4,"perceptual_quality":3.2,"scenario_plausibility":3.0,"controlled_detail":3.0,"expressive_delivery":2.8},{"direction":"a2s","scene":5,"system":"ours","n":5,"overall":80.0,"target_modality":4.4,"perceptual_quality":4.4,"scenario_plausibility":4.2,"controlled_detail":4.2,"expressive_delivery":3.4},{"direction":"a2s","scene":5,"system":"paper_hierarchical","n":5,"overall":33.2,"target_modality":2.2,"perceptual_quality":2.0,"scenario_plausibility":2.8,"controlled_detail":2.4,"expressive_delivery":2.2},{"direction":"a2s","scene":5,"system":"paper_flat","n":5,"overall":31.6,"target_modality":2.4,"perceptual_quality":1.8,"scenario_plausibility":1.6,"controlled_detail":2.0,"expressive_delivery":1.6},{"direction":"a2s","scene":5,"system":"paper_cascade","n":5,"overall":68.2,"target_modality":4.0,"perceptual_quality":4.0,"scenario_plausibility":3.0,"controlled_detail":3.4,"expressive_delivery":3.2},{"direction":"a2s","scene":6,"system":"reference","n":5,"overall":78.4,"target_modality":4.4,"perceptual_quality":4.4,"scenario_plausibility":4.0,"controlled_detail":3.8,"expressive_delivery":4.0},{"direction":"a2s","scene":6,"system":"ours","n":5,"overall":72.4,"target_modality":4.4,"perceptual_quality":4.0,"scenario_plausibility":3.2,"controlled_detail":3.0,"expressive_delivery":3.4},{"direction":"a2s","scene":6,"system":"paper_hierarchical","n":5,"overall":29.0,"target_modality":2.6,"perceptual_quality":1.6,"scenario_plausibility":1.2,"controlled_detail":1.8,"expressive_delivery":1.8},{"direction":"a2s","scene":6,"system":"paper_flat","n":5,"overall":14.0,"target_modality":1.6,"perceptual_quality":1.2,"scenario_plausibility":1.2,"controlled_detail":1.2,"expressive_delivery":1.2},{"direction":"a2s","scene":6,"system":"paper_cascade","n":5,"overall":73.4,"target_modality":3.6,"perceptual_quality":4.2,"scenario_plausibility":4.2,"controlled_detail":3.6,"expressive_delivery":2.8},{"direction":"s2a","scene":1,"system":"reference","n":5,"overall":78.8,"target_modality":4.0,"scenario_plausibility":4.2,"perceptual_quality":3.8,"controlled_detail":3.8,"acoustic_fit":4.2},{"direction":"s2a","scene":1,"system":"ours","n":5,"overall":63.2,"target_modality":3.4,"perceptual_quality":2.6,"scenario_plausibility":3.4,"controlled_detail":2.8,"acoustic_fit":3.4},{"direction":"s2a","scene":1,"system":"flow","n":5,"overall":63.8,"scenario_plausibility":3.4,"target_modality":3.6,"perceptual_quality":3.2,"controlled_detail":2.8,"acoustic_fit":3.0},{"direction":"s2a","scene":1,"system":"paper_direct","n":5,"overall":19.6,"target_modality":2.0,"perceptual_quality":1.0,"controlled_detail":1.0,"scenario_plausibility":1.0,"acoustic_fit":1.0},{"direction":"s2a","scene":1,"system":"paper_cascade","n":5,"overall":41.2,"target_modality":3.0,"perceptual_quality":2.0,"scenario_plausibility":2.2,"controlled_detail":2.6,"acoustic_fit":2.0},{"direction":"s2a","scene":2,"system":"reference","n":5,"overall":35.2,"target_modality":2.8,"perceptual_quality":2.6,"scenario_plausibility":2.0,"acoustic_fit":2.2,"controlled_detail":2.0},{"direction":"s2a","scene":2,"system":"ours","n":5,"overall":59.0,"target_modality":3.0,"perceptual_quality":2.8,"scenario_plausibility":3.2,"controlled_detail":3.0,"acoustic_fit":3.4},{"direction":"s2a","scene":2,"system":"flow","n":5,"overall":27.6,"target_modality":2.4,"perceptual_quality":1.6,"scenario_plausibility":1.8,"controlled_detail":1.8,"acoustic_fit":1.8},{"direction":"s2a","scene":2,"system":"paper_direct","n":5,"overall":50.0,"target_modality":3.0,"perceptual_quality":2.2,"scenario_plausibility":3.0,"controlled_detail":2.6,"acoustic_fit":2.0},{"direction":"s2a","scene":2,"system":"paper_cascade","n":5,"overall":62.4,"target_modality":3.2,"perceptual_quality":3.2,"scenario_plausibility":3.6,"controlled_detail":3.2,"acoustic_fit":3.4},{"direction":"s2a","scene":3,"system":"reference","n":5,"overall":56.2,"target_modality":3.6,"perceptual_quality":3.0,"scenario_plausibility":3.2,"controlled_detail":2.8,"acoustic_fit":3.0},{"direction":"s2a","scene":3,"system":"ours","n":5,"overall":39.6,"target_modality":3.0,"perceptual_quality":2.2,"scenario_plausibility":2.0,"controlled_detail":2.0,"acoustic_fit":2.0},{"direction":"s2a","scene":3,"system":"flow","n":5,"overall":40.0,"target_modality":2.6,"perceptual_quality":2.0,"scenario_plausibility":3.0,"controlled_detail":2.6,"acoustic_fit":2.4},{"direction":"s2a","scene":3,"system":"paper_direct","n":5,"overall":58.8,"target_modality":3.0,"perceptual_quality":2.2,"scenario_plausibility":2.8,"controlled_detail":2.8,"acoustic_fit":2.6},{"direction":"s2a","scene":3,"system":"paper_cascade","n":5,"overall":81.2,"target_modality":4.4,"perceptual_quality":3.8,"scenario_plausibility":4.4,"controlled_detail":3.8,"acoustic_fit":4.6},{"direction":"s2a","scene":4,"system":"reference","n":5,"overall":54.6,"target_modality":4.0,"perceptual_quality":3.8,"scenario_plausibility":3.0,"controlled_detail":3.0,"acoustic_fit":2.2},{"direction":"s2a","scene":4,"system":"ours","n":5,"overall":57.6,"target_modality":3.2,"perceptual_quality":3.4,"scenario_plausibility":3.4,"controlled_detail":3.0,"acoustic_fit":3.2},{"direction":"s2a","scene":4,"system":"flow","n":5,"overall":66.6,"target_modality":4.0,"perceptual_quality":3.2,"scenario_plausibility":3.4,"controlled_detail":3.2,"acoustic_fit":3.2},{"direction":"s2a","scene":4,"system":"paper_direct","n":5,"overall":60.0,"target_modality":3.4,"perceptual_quality":3.8,"scenario_plausibility":3.2,"controlled_detail":3.6,"acoustic_fit":2.8},{"direction":"s2a","scene":4,"system":"paper_cascade","n":5,"overall":35.6,"target_modality":2.6,"perceptual_quality":1.8,"scenario_plausibility":2.4,"controlled_detail":2.2,"acoustic_fit":1.6},{"direction":"s2a","scene":5,"system":"reference","n":5,"overall":55.4,"target_modality":3.4,"perceptual_quality":2.8,"scenario_plausibility":3.0,"controlled_detail":3.0,"acoustic_fit":2.8},{"direction":"s2a","scene":5,"system":"ours","n":5,"overall":44.2,"target_modality":3.6,"perceptual_quality":3.0,"scenario_plausibility":2.4,"controlled_detail":2.2,"acoustic_fit":2.8},{"direction":"s2a","scene":5,"system":"flow","n":5,"overall":55.4,"target_modality":3.6,"perceptual_quality":3.4,"scenario_plausibility":3.0,"controlled_detail":3.0,"acoustic_fit":2.2},{"direction":"s2a","scene":5,"system":"paper_direct","n":5,"overall":38.2,"target_modality":2.6,"perceptual_quality":2.4,"scenario_plausibility":1.8,"controlled_detail":1.8,"acoustic_fit":2.0},{"direction":"s2a","scene":5,"system":"paper_cascade","n":5,"overall":24.4,"target_modality":2.4,"perceptual_quality":1.6,"scenario_plausibility":1.8,"controlled_detail":1.6,"acoustic_fit":1.6},{"direction":"s2a","scene":6,"system":"reference","n":5,"overall":77.6,"target_modality":4.4,"perceptual_quality":3.6,"scenario_plausibility":4.6,"controlled_detail":4.2,"acoustic_fit":4.0},{"direction":"s2a","scene":6,"system":"ours","n":5,"overall":75.2,"target_modality":4.2,"perceptual_quality":3.4,"scenario_plausibility":4.0,"controlled_detail":4.0,"acoustic_fit":4.0},{"direction":"s2a","scene":6,"system":"flow","n":5,"overall":76.2,"target_modality":4.0,"perceptual_quality":3.4,"scenario_plausibility":3.8,"controlled_detail":3.8,"acoustic_fit":3.6},{"direction":"s2a","scene":6,"system":"paper_direct","n":5,"overall":83.2,"target_modality":4.6,"perceptual_quality":4.2,"scenario_plausibility":4.2,"controlled_detail":4.0,"acoustic_fit":4.4},{"direction":"s2a","scene":6,"system":"paper_cascade","n":5,"overall":84.8,"target_modality":4.2,"perceptual_quality":4.0,"scenario_plausibility":4.4,"controlled_detail":4.4,"acoustic_fit":4.4}]}</script>
+<script>
+
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("numbers").textContent);
+const human = data.human;
+const tone = {teal:"#007c71",blue:"#3861a1",orange:"#b34d26",gray:"#798c99",gold:"#ce8b39"};
+const directions = {a2s:"Ambiance → parole",s2a:"Parole → ambiance"};
+const judges = {voxtral:"Voxtral Mini 3B",qwen25:"Qwen2.5-Omni 3B",gemma4:"Gemma 4 E2B"};
+const systems = {
+  reference:"Référence TTAS", paper_cascade:"Cascade", paper_direct:"Direct",
+  paper_hierarchical:"Direct hiérarchique", paper_flat:"Direct plat", flow:"Flow"
+};
+function label(key, direction) {
+  return key === "ours" ? (direction === "a2s" ? "8 candidats" : "Régression") : systems[key];
+}
+const fmt = (n, digits=2) => n.toLocaleString("fr-CA", {minimumFractionDigits:digits,maximumFractionDigits:digits});
+const sign = (n, digits=2) => (n>0 ? "+" : "") + fmt(n,digits);
+const interval = pair => sign(pair[0],4)+" à "+sign(pair[1],4);
+function table(head, rows) {
+  const heading = head.map(x=>"<th scope='col'>"+x+"</th>").join("");
+  const body = rows.map(row=>"<tr>"+row.map(v=>"<td>"+v+"</td>").join("")+"</tr>").join("");
+  return '<div class="scroll"><table><thead><tr>'+heading+'</tr></thead><tbody>'+body+'</tbody></table></div>';
+}
+function segment(id, choices, selected, update) {
+  const group = $(id);
+  for (const [value, name] of Object.entries(choices)) {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.type = "button";
+    button.setAttribute("aria-pressed",String(value===selected));
+    button.onclick = () => {
+      for (const item of group.children) item.setAttribute("aria-pressed",String(item===button));
+      update(value);
+    };
+    group.append(button);
+  }
+}
+function options(id, entries, selected) {
+  $(id).replaceChildren(...entries.map(([v,name])=>new Option(name,v)));
+  $(id).value = selected;
+}
+function bars(entries, max=100, digits=2) {
+  return entries.map(([name,value,color])=>'<div class="bar"><span>'+name+'</span><div class="rail"><i style="background:'+color+';width:'+(100*value/max)+'%"></i></div><b>'+fmt(value,digits)+'</b></div>').join("");
+}
+function distribution(letters) {
+  const slots = [["A",tone.teal],["B",tone.blue],["T",tone.gold]];
+  const count = Object.values(letters).reduce((a,b)=>a+b,0);
+  const stack = slots.map(([k,c])=>'<span style="background:'+c+';width:'+((letters[k]||0)*100/count)+'%"></span>').join("");
+  const keys = slots.map(([k,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+k+' · '+fmt(letters[k]||0,0)+'</span>').join("");
+  return '<div class="stack" aria-hidden="true">'+stack+'</div><div class="legend">'+keys+'</div>';
+}
+function showSection(scroll) {
+  const link = [...document.querySelectorAll("nav a")].find(a=>a.hash===location.hash) || document.querySelector("nav a");
+  document.querySelectorAll("section").forEach(section=>{section.hidden=section.id!==link.hash.slice(1)});
+  document.querySelectorAll("nav a").forEach(a=>a.removeAttribute("aria-current"));
+  link.setAttribute("aria-current","page");
+  if (scroll) {
+    document.querySelector("nav").scrollIntoView({block:"start"});
+    link.parentElement.scrollLeft=link.offsetLeft-link.parentElement.offsetLeft-20;
+  }
+}
+window.addEventListener("hashchange",()=>showSection(true));
+$("print").onclick = () => window.print();
+$("wave").innerHTML = [8,15,25,18,34,44,62,34,22,38,52,78,59,43,22,15,11,20,35,61,76,45,28,39,55,48,30,18,27,33,16,8].map(h=>'<i style="height:'+h+'px"></i>').join("");
+$("topVoice").innerHTML=bars(["reference","paper_cascade","ours"].map(key=>[label(key,"a2s"),human.a2s.means[key].overall,key==="ours"?tone.teal:tone.gray]));
+$("topSound").innerHTML=bars([["Régression",data.ridge.clap.regression.baseline,tone.teal],["Flow",data.ridge.clap.flow.baseline,tone.blue]],1,4);
+
+const criteria = {
+  overall:["Note globale","Sur 100, cet extrait est-il une bonne réponse à l’entrée ?"],
+  target_modality:["Modalité","Entend-on le bon type de sortie, une voix ou une ambiance utilisable ?"],
+  perceptual_quality:["Qualité","Le son est-il naturel, cohérent et sans défaut audible ?"],
+  scenario_plausibility:["Plausibilité","La phrase et le son pourraient-ils appartenir à la même situation ?"],
+  controlled_detail:["Détail","Les détails sont-ils utiles, sans précision excessive ou invraisemblable ?"],
+  expressive_delivery:["Ton et débit","Le rythme, la voix et l’émotion conviennent-ils à la scène ?"],
+  acoustic_fit:["Accord acoustique","Les sons et leur rythme correspondent-ils au contexte de la phrase ?"]
+};
+let direction="s2a";
+function changeDirection(d) {
+  direction=d;
+  const keys=Object.keys(human[d].means);
+  const measures=Object.keys(human[d].means.ours);
+  options("measure",measures.map(k=>[k,criteria[k][0]]),"overall");
+  const choices=keys.map(k=>[k,label(k,d)]);
+  options("first",choices,"ours");
+  options("second",choices,d==="a2s"?"paper_cascade":"flow");
+  $("scene").value="all";
+  renderHuman();
+}
+function renderHuman() {
+  const key=$("measure").value;
+  const scene=$("scene").value;
+  const max=key==="overall"?100:5;
+  const results=human[direction];
+  const perScene=data.scenes.filter(r=>r.direction===direction);
+  const rows=scene==="all"?Object.entries(results.means):perScene.filter(r=>r.scene===Number(scene)).map(r=>[r.system,r]);
+  const sorted=rows.map(([id,values])=>[id,values[key]]).sort((a,b)=>b[1]-a[1]);
+  $("humanTitle").textContent=criteria[key][0]+" · "+(scene==="all"?"six scènes":"scène "+scene)+" · sur "+max;
+  $("measureText").textContent=criteria[key][1];
+  $("humanBars").innerHTML=bars(sorted.map(([id,value])=>[label(id,direction),value,id==="ours"?tone.teal:id==="flow"?tone.blue:tone.gray]),max);
+  $("humanCaption").textContent=(scene==="all"?"30 notes par système, six scènes et cinq parcours.":"5 notes par système pour cette scène.")+" Les lettres affichées pendant l’écoute étaient mélangées.";
+  const [first,second]=sorted;
+  $("humanTake").textContent=first[1]===second[1]?"Plusieurs systèmes partagent la meilleure moyenne sur cette mesure.":label(first[0],direction)+" devance "+label(second[0],direction)+" de "+fmt(first[1]-second[1])+" sur "+max+" dans cette sélection. La différence est descriptive.";
+  const a=$("first").value, b=$("second").value;
+  const left=label(a,direction),right=label(b,direction);
+  const series=Array.from({length:6},(_,i)=>{
+    const get=id=>perScene.find(r=>r.scene===i+1 && r.system===id)[key];
+    return get(a)-get(b);
+  });
+  const extent=Math.max(...series.map(Math.abs),1);
+  const pos=series.filter(v=>v>0).length, neg=series.filter(v=>v<0).length;
+  const delta=series.reduce((s,v)=>s+v,0)/6;
+  const plots=series.map((v,i)=>{
+    const w=Math.abs(v)*50/extent;
+    return '<div class="bar"><span>Scène '+(i+1)+'</span><div class="rail center"><i style="width:'+w+'%;left:'+(v<0?50-w:50)+'%;background:'+(v<0?tone.blue:tone.teal)+'"></i></div><b>'+sign(v)+'</b></div>';
+  });
+  $("sceneDifferences").innerHTML='<p>Écart de '+criteria[key][0].toLowerCase()+' sur '+max+' · '+left+' moins '+right+'</p><div class="bars">'+plots.join("")+'</div><div class="legend"><span><i class="dot" style="background:'+tone.blue+'"></i>'+right+' devant · '+neg+'</span><span><i class="dot"></i>'+left+' devant · '+pos+'</span><span>Égalités · '+(6-pos-neg)+'</span></div>';
+  $("sceneComment").textContent="Écart moyen sur les six scènes, "+sign(delta)+" sur "+max+". "+(a===b?"Choisir deux systèmes différents pour les comparer.":direction==="s2a"&&a==="ours"&&b==="flow"&&key==="overall"?"Le flow devance la régression sur cinq scènes. À la scène 2, la régression gagne de 31,40 points, ce qui suffit à renverser la moyenne.":"Le trait central représente un écart nul. Les barres sont ajustées au plus grand écart affiché.");
+}
+options("scene",[["all","Toutes"],...Array.from({length:6},(_,i)=>[String(i+1),"Scène "+(i+1)])],"all");
+segment("humanDir",directions,direction,changeDirection);
+for (const id of ["measure","scene","first","second"]) $(id).onchange=renderHuman;
+changeDirection(direction);
+function curve() {
+  const n=Number($("count").value), score=data.curve[n-1];
+  $("countLabel").textContent=n+(n===1?" candidat":" candidats")+" · CLAP moyen";
+  $("curveScore").textContent=fmt(score,4);
+  $("curveDelta").textContent="Écart avec le premier candidat, "+sign(score-data.curve[0],4)+". Écart avec la référence TTAS, "+sign(score-data.contrasts[3].right,4)+".";
+  [...$("curve").children].forEach((button,i)=>button.setAttribute("aria-pressed",String(i+1===n)));
+}
+data.curve.forEach((val,i)=>{
+  const button=document.createElement("button");
+  button.title=(i+1)+" · CLAP "+fmt(val,4);
+  button.setAttribute("aria-label",button.title);
+  button.innerHTML='<i style="height:'+(val/.30*82)+'%"></i>'+(i+1);
+  button.onclick=()=>{$("count").value=i+1;curve()};
+  $("curve").append(button);
+});
+$("count").oninput=curve;
+curve();
+$("wer").textContent=fmt(100*data.speech.errors/data.speech.words,3)+" %";
+$("mos").textContent=fmt(data.mos.utmos,2)+" · "+fmt(data.mos.dnsmos,2);
+const scopes={internal:"Test complet",public:"100 entrées publiques"};
+function corpus(scope) {
+  const full=scope==="internal";
+  const names=full?{cosynth_regression_f:"Régression",cosynth_flow_f:"Flow",cosynth_oracle:"Oracle"}:{public_cosynth_regression_f:"Régression",public_paper_direct:"Direct des auteurs",public_paper_cascade:"Cascade des auteurs"};
+  $("corpusTable").innerHTML=table(["Système","FAD ↓","KAD ↓","IS ↑"],Object.entries(names).map(([id,name])=>{
+    const item=data.corpus[id];
+    return [name,fmt(item.fad),fmt(item.kad),fmt(item.inception_score)];
+  }));
+  $("corpusComment").textContent=full?"Sur les 1 878 entrées, le flow présente de plus petites distances que la régression. L’oracle utilise le vecteur de la vraie ambiance et sert uniquement de contrôle.":"Sur les 100 entrées communes, la régression et le système direct ont des FAD proches. Aucune mesure publique de corpus du flow n’est disponible dans ces résumés.";
+}
+segment("corpusScope",scopes,"internal",corpus);
+corpus("internal");
+
+function ridge(metric) {
+  const clap=metric==="clap";
+  $("ridgePanels").innerHTML=Object.entries(data.ridge[metric]).map(([name,r])=>{
+    const system=name==="flow"?"Flow":"Régression";
+    return '<div class="box"><h3>'+system+' · '+fmt(r.changes,0)+' choix modifiés</h3><div class="bars">'+bars([["Choix initial",r.baseline,tone.gray],["Ridge",r.proposed,tone.teal]],1,4)+'</div><div class="big">'+sign(r.delta,4)+'</div><p>IC à 95 % de '+interval(r.delta_ci95)+'.</p><p class="hint">'+r.gains+' gains, '+r.losses+' pertes et '+r.ties+' égalités parmi les choix modifiés.</p></div>';
+  }).join("");
+  $("ridgeExplanation").textContent=clap?"Pour le flow, l’intervalle reste au-dessus de zéro. Pour la régression, il traverse zéro. Malgré le gain du flow, la régression garde la meilleure similarité moyenne avec la référence.":"Le contrôle WavLM évalue la compatibilité avec la parole. Les deux intervalles incluent zéro. Le gain du flow observé avec CLAP ne se confirme donc pas sur cette autre mesure.";
+}
+segment("ridgeMetric",{clap:"Similarité LAION-CLAP",wavlm:"Compatibilité WavLM"},"clap",ridge);
+ridge("clap");
+
+let duelScope="internal", duelDir="s2a";
+function showDuels() {
+  const full=duelScope==="internal";
+  const entries=Object.entries(data.duels[duelScope][duelDir]);
+  const n=entries[0][1].n_scenes;
+  $("duelTitle").textContent=directions[duelDir]+" · "+fmt(n,0)+" paires · "+fmt(2*n,0)+" réponses par juge";
+  $("duelInfo").textContent=full?(duelDir==="s2a"?"Les trois groupes de 626 entrées comparent régression et flow selon le choix initial, Ridge ou le premier rendu.":"Les paires proviennent de huit candidats du même générateur, répartis en deux groupes de quatre ou classés du meilleur au dernier."):"Un système est comparé à la référence pour chaque entrée. Quatre systèmes sont représentés, à raison de 25 entrées chacun.";
+  $("duelBars").innerHTML=entries.map(([id,r])=>'<div><h3>'+judges[id]+'</h3>'+distribution(r.letters)+'</div>').join("");
+  $("duelPairs").innerHTML=table(["Juge","Gagnant inversé","Même gagnant","Une égalité","Deux égalités"],entries.map(([id,r])=>[judges[id],...[r.winner_changed,r.same_winner,r.one_tie,r.two_ties].map(v=>fmt(v,0))]));
+}
+segment("duelScope",{internal:"Duels internes",public:"Test public"},duelScope,v=>{duelScope=v;showDuels()});
+segment("duelDir",directions,duelDir,v=>{duelDir=v;showDuels()});
+showDuels();
+$("probeTable").innerHTML=table(["Juge","Verdicts modifiés","Gagnants inversés","Passages à égalité","Scènes touchées"],Object.entries(data.probes).map(([k,v])=>[judges[k],v.changes+" / "+v.n,v.flips,v.one_tie,v.scenes+" / 24"]));
+function showProbe() {
+  const d=data.probes[$("probe").value];
+  $("probeDetail").innerHTML='<div class="duo"><div>Consigne A puis B'+distribution(d.before)+'</div><div>Consigne B puis A'+distribution(d.after)+'</div></div>';
+}
+$("probe").onchange=showProbe;
+showProbe();
+$("agreement").innerHTML=table(["Sortie","Entre humains","Qwen","Voxtral","Gemma","Panel à 2","Panel à 3"],["a2s","s2a"].map(d=>{
+  const r=human[d].correlations;
+  return [d==="a2s"?"Parole":"Ambiance",...[r.human,r.qwen25,r.voxtral,r.gemma4,r.panel,r.panel_3].map(v=>fmt(v,3))];
+}));
+let scope="public", task="s2a";
+function comparison() {
+  const full=scope==="internal";
+  const results=data.contrasts.filter(r=>r.direction===task && (r.n>100)===full);
+  $("contrastTable").innerHTML=table(["Comparaison","Mesure","N","Moy. 1","Moy. 2","Écart","IC à 95 %","p ajustée"],results.map(r=>[
+    r.label,r.metric,fmt(r.n,0),fmt(r.left,4),fmt(r.right,4),sign(r.delta,4),interval(r.ci),
+    r.holm<.0001?"&lt; 0,0001":fmt(r.holm,4)
+  ]));
+  $("contrastNote").textContent=full?(task==="a2s"?"La sélection à huit fait mieux que le premier candidat et le choix uniforme. L’écart avec la référence TTAS reste incertain.":"La régression a la plus forte similarité moyenne. Pour le flow, sélectionner au lieu de tirer au hasard apporte +0,0367. Pour la régression, le gain est incertain."):(task==="a2s"?"Notre système à huit candidats dépasse les deux modèles directs sur CLAP. Les écarts avec la cascade restent incertains après correction.":"La régression dépasse la cascade sur CLAP. Face au modèle direct, son écart reste incertain. Le flow est en retrait sur la moyenne face au direct, avec une valeur p corrigée de 0,0945.");
+}
+segment("contrastScope",scopes,scope,v=>{scope=v;comparison()});
+segment("contrastDir",directions,task,v=>{task=v;comparison()});
+comparison();
+$("filterTable").innerHTML=table(["Direction","Retenues","Écartées","Moy. retenues","Moy. écartées","Écart au test brut","IC à 95 %"],Object.entries(data.filters).map(([d,r])=>[
+  directions[d],fmt(r.kept.n,0),fmt(r.excluded.n,0),fmt(r.kept.mean,4),fmt(r.excluded.mean,4),sign(r.kept_minus_all.delta,4),interval(r.kept_minus_all.ci95)
+]));
+function download(name,rows) {
+  const cols=Array.from(new Set(rows.flatMap(r=>Object.keys(r))));
+  const quote=x=>'"'+String(x??"").replaceAll('"','""')+'"';
+  const lines=[cols.join(","),...rows.map(row=>cols.map(k=>quote(row[k])).join(","))];
+  const href=URL.createObjectURL(new Blob(["\ufeff"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"}));
+  const a=document.createElement("a");
+  a.href=href;
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(href),3000);
+}
+$("saveScores").onclick=()=>download("comparaisons.csv",data.contrasts.map(({ci,...r})=>({...r,ci_low:ci[0],ci_high:ci[1]})));
+$("saveHuman").onclick=()=>download("moyennes.csv",data.scenes);
+showSection(Boolean(location.hash));
+</script>
+</body>
+</html>
