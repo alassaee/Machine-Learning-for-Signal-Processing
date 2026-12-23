@@ -10,7 +10,7 @@ Les [index officiels d’AudioCaps v1](https://github.com/cdjkim/audiocaps/tree/
 | Test | 4 875 | 975 | 0 | 200 | 20 |
 | Total | 7 350 | 1 470 | 0 | 300 | 30 |
 
-Les [300 candidats](../outputs/local_pilot/corpus/audiocaps/candidates.jsonl) sont fixés avant tout jugement, avec la graine 7030. Les 30 premiers forment le pilote. Le [contrôle de couverture](../outputs/local_pilot/corpus/audiocaps/coverage.json) inclut les empreintes des deux index. Les fichiers sélectionnés n’ont pas été téléchargés ni écoutés. Seuls les index ont été récupérés. Un même son peut avoir été republié avec un autre identifiant.
+Les 300 candidats (`outputs/local_pilot/corpus/audiocaps/candidates.jsonl`) sont fixés avant tout jugement, avec la graine 7030. Les 30 premiers forment le pilote. Le contrôle de couverture (`outputs/local_pilot/corpus/audiocaps/coverage.json`) inclut les empreintes des deux index. Les fichiers sélectionnés n’ont pas été téléchargés ni écoutés. Seuls les index ont été récupérés. Un même son peut avoir été republié avec un autre identifiant.
 
 ## Pilote proposé
 

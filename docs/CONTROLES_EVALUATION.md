@@ -89,9 +89,9 @@ On compare l’espérance de la note sur les cinq chiffres possibles, avec la m�
 
 Les liens vers les sorties dépendent des dossiers de calcul locaux, exclus de Git. Les tableaux ci-dessus résument les mesures utiles.
 
-- [Références et filtre](../outputs/local_pilot/wavlm_eval/reference_summary.json) et [contrôle avant synthèse](../outputs/local_pilot/wavlm_eval/prior_filter.json)
-- [Systèmes publics](../outputs/local_pilot/wavlm_eval/summary.json), [comparaisons appariées](../outputs/local_pilot/wavlm_eval/public_contrasts.json) et [sélecteur](../outputs/local_pilot/wavlm_eval/selector_summary.json)
-- [Contrôles de position](../outputs/local_pilot/duels/summary.json) et [deuxième passage individuel](../outputs/local_pilot/audio_panel_retest/diagnostics.json)
+- [Références et filtre](../results/bilan.html#mesures) et contrôle avant synthèse (`outputs/local_pilot/wavlm_eval/prior_filter.json`)
+- Systèmes publics (`outputs/local_pilot/wavlm_eval/summary.json`), comparaisons appariées (`outputs/local_pilot/wavlm_eval/public_contrasts.json`) et [sélecteur](../results/bilan.html#ridge)
+- Contrôles de position (`outputs/local_pilot/duels/summary.json`) et deuxième passage individuel (`outputs/local_pilot/audio_panel_retest/diagnostics.json`)
 
 ## Reproduire les contrôles
 

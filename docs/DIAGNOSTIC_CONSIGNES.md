@@ -10,7 +10,7 @@
 
 **Exemple.** Au premier passage, A désigne la régression et B le flow. Le juge dit A. On échange les fichiers, A désigne maintenant le flow et le juge dit encore A. Chaque méthode reçoit une victoire et une défaite. La [moyenne des deux passages](../src/cosynth/eval/scoring/win_rate.py) donne 50 % à chacune, exactement comme deux égalités. Ici le juge a changé de gagnant. Conserver le même fichier aurait exigé de répondre A puis B.
 
-Le [bilan humain](../outputs/local_pilot/audio_panel/completed_03/BILAN.md) utilise la note globale donnée directement sur 100. Le [panel individuel](PILOTE_LOCAL.md) utilise les probabilités des notes 1 à 5, une normalisation par juge et critère, puis cinq critères de même poids. Les corrélations de rang avec trois parcours complets valent 0,431 pour la parole et 0,356 pour l’ambiance. Ce panel comprend Qwen et Voxtral. Gemma a participé uniquement au diagnostic des duels. Il n’existe pas de note finale unique qui additionne ces mesures.
+Le [bilan humain](../results/README.md) utilise la note globale donnée directement sur 100. Le [panel individuel](PILOTE_LOCAL.md) utilise les probabilités des notes 1 à 5, une normalisation par juge et critère, puis cinq critères de même poids. Les corrélations de rang avec cinq parcours complets valent 0,396 pour la parole et 0,311 pour l’ambiance. Ce panel comprend Qwen et Voxtral. Gemma a participé uniquement au diagnostic des duels. Il n’existe pas de note finale unique qui additionne ces mesures.
 
 ## Ce qui a changé dans la consigne
 
@@ -35,7 +35,7 @@ En comptant chaque scène une seule fois, au moins une des deux réponses change
 
 ## Contrôles complémentaires
 
-- **Couverture.** Le [calcul complet](../outputs/local_pilot/duels_own/RESULTATS.md) porte sur 4 075 entrées, correspondant à 2 220 identifiants distincts. Il comprend 16 300 décisions principales et 96 contrôles. Voxtral a choisi A dans 8 150 cas sur 8 150. Pour les ambiances, Qwen a choisi B dans 3 753 cas sur 3 756. Seuls ces deux modèles ont passé ce test complet. La variante de consigne et Gemma ont été testés sur les échantillons décrits ici.
+- **Couverture.** Le [calcul complet](../results/bilan.html#juges) porte sur 4 075 entrées, correspondant à 2 220 identifiants distincts. Il comprend 16 300 décisions principales et 96 contrôles. Voxtral a choisi A dans 8 150 cas sur 8 150. Pour les ambiances, Qwen a choisi B dans 3 753 cas sur 3 756. Seuls ces deux modèles ont passé ce test complet. La variante de consigne et Gemma ont été testés sur les échantillons décrits ici.
 - **Lecture des réponses.** Sur les six scènes pilotes dans les deux ordres, les trois modèles produisent B dans 12/12 cas et T dans 12/12 cas quand on leur demande explicitement de répondre ainsi en ignorant les sons. Le programme accepte donc les trois lettres. Pour Qwen et Voxtral, inverser l’ordre de la grammaire de décodage ou retirer la contrainte de lettre reproduit les résultats initiaux du pilote. Remplacer A, B et T par 1, 2 et 0 conduit ces deux juges à répondre 1 dans 12/12 cas chacun.
 - **Égalités connues.** Avec deux copies du même fichier, Gemma choisit A dans 6/6 cas, malgré la mention explicite des extraits identiques. Les douze réponses libres de Gemma avec les paramètres par défaut s’arrêtent à la limite de 24 jetons sans lettre visible. Elles restent invalides.
 - **Un zéro dans les votes.** Le décodage à température nulle retient le meilleur jeton autorisé. Dans un contrôle distinct à température 1, les poids de Voxtral renormalisés sur les lettres valent en moyenne 79,4 % pour A, 15,9 % pour B et 4,7 % pour T. On observe 8 A, 2 B et 2 T sur 12 tirages. Ces poids décrivent le contrôle. Ils ne mesurent ni l’exactitude du juge ni les probabilités historiques des 8 150 réponses.
@@ -66,7 +66,7 @@ La modification du texte produit un effet à données constantes. Le test ne per
 
 Les pilotes de [consigne courte](../scripts/probe_duel_prompt.py) et de [consigne avec justification](../scripts/probe_panel_rubric.py), la [réplication](../scripts/replicate_duel_prompt.py) et le [test Gemma](../scripts/probe_gemma_local.py) utilisent les générations figées. Les empreintes SHA-256 des WAV, des modèles et du serveur sont contrôlées. Pour les deux premiers modèles, les réponses de référence des 24 scènes viennent du calcul complet. Celles des six scènes pilotes ont aussi été reproduites à l’identique. Les variantes de Gemma sont calculées localement dans un ordre mélangé sur les 24 scènes.
 
-Pour recalculer le [résumé chiffré](../outputs/local_pilot/prompt_probe/summary.json) à partir des journaux existants, sans lancer de modèle, exécuter depuis la racine du dépôt.
+Pour recalculer le [résumé chiffré](../results/bilan.html#juges) à partir des journaux existants, sans lancer de modèle, exécuter depuis la racine du dépôt.
 
 ```powershell
 .\.venv\Scripts\python.exe -B scripts/diagnose_prompt_bias.py

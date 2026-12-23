@@ -1,15 +1,15 @@
 # Les juges gardent-ils la même lettre quand les deux options viennent de chez nous ?
 
-**Calcul terminé.** Les [résultats complets](../outputs/local_pilot/duels_own/RESULTATS.md) couvrent les 4 075 entrées de Qwen et Voxtral. Le [diagnostic de la consigne](DIAGNOSTIC_CONSIGNES.md) examine aussi Gemma 4 E2B sur six scènes pilotes et 24 scènes supplémentaires. Il explique pourquoi les choix A/B restent exclus du classement des systèmes.
+**Calcul terminé.** Les [résultats complets](../results/bilan.html#juges) couvrent les 4 075 entrées de Qwen et Voxtral. Le [diagnostic de la consigne](DIAGNOSTIC_CONSIGNES.md) examine aussi Gemma 4 E2B sur six scènes pilotes et 24 scènes supplémentaires. Il explique pourquoi les choix A/B restent exclus du classement des systèmes.
 
 Le [test sur les 100 scènes publiques](VERIFICATION_DUELS.md) opposait une génération à une référence. Ici, on garde la consigne de plausibilité et les options A, B et T (égalité). Seul le contexte initial vient de TTAS. Les deux réponses possibles viennent de nos fichiers générés. L’interface d’écoute humaine et les annotations restent indépendantes de cette expérience.
 
 ## Suivre le calcul sur ce poste
 
-- Le [suivi local](../outputs/local_pilot/duels_own/SUIVI.md) indique l’heure de mise à jour, la progression et une estimation de la durée restante. La vitesse varie selon le juge et la charge du GPU.
-- Le [contrôle initial](../outputs/local_pilot/duels_own/CONTROLE.md) porte sur 24 scènes absentes des 100 publiques. Il est terminé. Les 192 décisions sont valides, sans troncature signalée.
-- Le [tableau de résultats](../outputs/local_pilot/duels_own/RESULTATS.md) est actualisé par lots de 250 requêtes et à la fin de chaque juge. Les paires incomplètes attendent la deuxième présentation. Qwen passe avant Voxtral, donc leurs effectifs peuvent différer pendant l’exécution.
-- Le [résumé détaillé](../outputs/local_pilot/duels_own/summary.json) donne les comptages par type de sortie, convention de lettres et sous-ensemble. Attendre que `complete` vaille `true` pour le bilan final.
+- Le suivi local (`outputs/local_pilot/duels_own/SUIVI.md`) indique l’heure de mise à jour, la progression et une estimation de la durée restante. La vitesse varie selon le juge et la charge du GPU.
+- Le contrôle initial (`outputs/local_pilot/duels_own/CONTROLE.md`) porte sur 24 scènes absentes des 100 publiques. Il est terminé. Les 192 décisions sont valides, sans troncature signalée.
+- Le [tableau de résultats](../results/bilan.html#juges) est actualisé par lots de 250 requêtes et à la fin de chaque juge. Les paires incomplètes attendent la deuxième présentation. Qwen passe avant Voxtral, donc leurs effectifs peuvent différer pendant l’exécution.
+- Le résumé détaillé (`outputs/local_pilot/duels_own/summary.json`) donne les comptages par type de sortie, convention de lettres et sous-ensemble. Attendre que `complete` vaille `true` pour le bilan final.
 
 Depuis la racine du dépôt dans PowerShell, chacune des commandes s’utilise séparément.
 

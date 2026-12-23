@@ -2,7 +2,7 @@
 
 Ce projet étudie deux questions. Quelle ambiance pourrait accompagner une phrase parlée ? Et, à partir d’un son de fond, que pourrait dire quelqu’un dans cette scène ?
 
-Les **212 fichiers** ci-dessous sont classés par rôle. Chaque ligne indique ce que fait le fichier et ce qu’il faut vérifier en le lisant. Les chemins partent de la racine du dépôt. Les données, les modèles téléchargés, les notes individuelles et les résultats locaux restent en dehors de cet inventaire.
+Les **208 fichiers** ci-dessous sont classés par rôle. Chaque ligne indique ce que fait le fichier et ce qu’il faut vérifier en le lisant. Les chemins partent de la racine du dépôt. Les modèles téléchargés, les fichiers audio et les journaux privés de collecte restent sur le poste de travail.
 
 ## Par où commencer
 
@@ -68,7 +68,7 @@ Pour l’étude Ridge, vérifier les fichiers `regression_choices.jsonl` et `flo
 - [Tests de l’évaluation](#part16) · 28 fichiers
 - [Tests des expériences](#part17) · 13 fichiers
 - [Documentation](#part18) · 12 fichiers
-- [Manuscrit de travail](#part19) · 8 fichiers
+- [Résultats](#part19) · 4 fichiers
 
 <a id="part01"></a>
 
@@ -82,7 +82,7 @@ Pour l’étude Ridge, vérifier les fichiers `regression_choices.jsonl` et `flo
 | [`src/cosynth/__init__.py`](../src/cosynth/__init__.py) | Déclare le paquet principal cosynth. | Le fichier est vide. Importer le paquet seul ne charge aucun modèle. |
 | [`.env.example`](../.env.example) | Donne les noms des variables d’environnement pour les données, les modèles et les accès facultatifs. | Faire une copie locale nommée .env pour ses propres chemins. Garder les clés privées hors de l’archive. |
 | [`.gitattributes`](../.gitattributes) | Impose les fins de ligne Unix pour les scripts shell et les tâches Slurm. | Évite les erreurs de lancement sur le serveur Linux après une modification sous Windows. |
-| [`.gitignore`](../.gitignore) | Écarte les environnements, les fichiers de travail, les données, les sorties lourdes et les secrets locaux du suivi Git. | Le dossier outputs/ contient les résultats locaux. Le répertoire output/pdf/ au singulier contient le manuscrit. |
+| [`.gitignore`](../.gitignore) | Écarte les environnements, les fichiers de travail, les données, les sorties lourdes et les secrets locaux du suivi Git. | Le dossier outputs/ contient les calculs locaux. Le dossier results/ réunit les résultats destinés à la remise. |
 | [`pyproject.toml`](../pyproject.toml) | Déclare le paquet Python cosynth, la version minimale de Python et les règles de formatage. | Setuptools inclut les pages HTML du test d’écoute. Pytest recherche les tests dans tests/. |
 | [`requirements.txt`](../requirements.txt) | Liste les bibliothèques nécessaires à l’installation de base et installe le projet en mode modifiable. | La dernière ligne permet de tester les modifications dans src directement. CosyVoice a son propre environnement. |
 
@@ -402,17 +402,11 @@ Pour l’étude Ridge, vérifier les fichiers `regression_choices.jsonl` et `flo
 
 <a id="part19"></a>
 
-### 19 · Manuscrit de travail
-
-Ces huit fichiers se trouvent dans le dépôt de travail. L’archive du code les laisse de côté pour éviter de confondre le brouillon avec le rapport final.
+### 19 · Résultats
 
 | Fichier | Rôle | Point à retenir |
 |---|---|---|
-| `output/pdf/figures.py` | Dessine le schéma des deux systèmes et le graphique des gains avec ReportLab. | Les chiffres du graphique sont inscrits dans le script. Les polices utilisées viennent de Windows. |
-| `output/pdf/gains.pdf` | Trace le gain moyen de la sélection par rapport à la première phrase candidate. | Les barres indiquent l’incertitude associée aux valeurs définies dans figures.py. |
-| `output/pdf/ngoenkoh.pdf` | Permet de lire la version compilée du manuscrit au format ICASSP. | Les chiffres de cette version de travail doivent être revérifiés après la clôture des évaluations. |
-| `output/pdf/ngoenkoh.tex` | Contient le texte scientifique, les tableaux, les renvois aux figures et la bibliographie. | C’est la source à modifier avant de recompiler le rapport. |
-| `output/pdf/README.md` | Explique la compilation du manuscrit, les fichiers nécessaires et les sections à actualiser. | Consulter les points de contrôle sur les résultats humains, les duels et la pagination avant le dépôt du rapport. |
-| `output/pdf/sources-icassp.zip` | Regroupe les éléments de compilation du manuscrit pour un transfert vers un éditeur LaTeX. | Il faut refaire cette archive après une modification des sources ou des figures. |
-| `output/pdf/spconf.sty` | Fournit les règles de mise en page LaTeX du modèle ICASSP. | Conserver cette feuille de style avec la source et les figures pour compiler le manuscrit. |
-| `output/pdf/systems.pdf` | Illustre les étapes allant d’une ambiance à une réplique ou d’une phrase à une ambiance. | La source LaTeX incorpore cette figure vectorielle dans la présentation de la méthode. |
+| [`results/README.md`](../results/README.md) | Explique les variables des deux CSV et le protocole d’export. | La numérotation des scènes est locale à chaque direction. |
+| [`results/bilan.html`](../results/bilan.html) | Présente les résultats dans sept rubriques interactives. | Le fichier fonctionne hors ligne et permet de télécharger les tableaux. |
+| [`results/ecoute.csv`](../results/ecoute.csv) | Réunit 300 évaluations sans identifiant de participant. | Les cinq notes de chaque extrait ont été mélangées indépendamment. |
+| [`results/moyennes.csv`](../results/moyennes.csv) | Résume les évaluations par direction, scène et système. | Les 60 moyennes portent chacune sur cinq notes. |

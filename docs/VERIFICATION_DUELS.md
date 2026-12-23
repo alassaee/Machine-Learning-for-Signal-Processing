@@ -39,7 +39,7 @@ Chaque ligne compare les réponses avec et sans inversion des lettres pour 20 sc
 
 ## Vérifications et reproduction
 
-Les [résultats appariés](../outputs/local_pilot/duels_public/paired.csv) donnent, pour chaque scène et chaque juge, les lettres émises quand la génération vient en premier et quand elle vient en second. Les deux colonnes de contrôle sont vides si l’expérience d’inversion des lettres n’était pas prévue sur cette scène. Les numéros de scène suivent l’ordre des identifiants publics. Les lettres n’ont aucun lien avec l’interface des volontaires. Le [résumé](../outputs/local_pilot/duels_public/summary.json) distingue les scènes nouvelles et les sous-groupes par système.
+Les résultats appariés (`outputs/local_pilot/duels_public/paired.csv`) donnent, pour chaque scène et chaque juge, les lettres émises quand la génération vient en premier et quand elle vient en second. Les deux colonnes de contrôle sont vides si l’expérience d’inversion des lettres n’était pas prévue sur cette scène. Les numéros de scène suivent l’ordre des identifiants publics. Les lettres n’ont aucun lien avec l’interface des volontaires. Le résumé (`outputs/local_pilot/duels_public/summary.json`) distingue les scènes nouvelles et les sous-groupes par système.
 
 Depuis la racine du dépôt, une fois le premier pilote reproduit, utiliser les mêmes chemins que dans les [contrôles locaux](CONTROLES_EVALUATION.md). Les scripts vérifient les empreintes des WAV, les versions des modèles, le plan, la consigne et la cohérence entre chaque lettre et l’extrait choisi. Une relance dans le même dossier reprend les requêtes manquantes.
 

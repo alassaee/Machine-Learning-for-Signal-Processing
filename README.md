@@ -8,6 +8,12 @@ Builds on Jain et al., *Contextual audio–speech co-synthesis* (2026), and on t
 See the [project proposal](docs/Project_proposal_MLSP.pdf) and the
 [file-by-file guide in French](docs/GUIDE_DU_CODE.md).
 
+## Experimental results
+
+Open the [interactive report](results/bilan.html) locally in a browser.
+The [listening data and field definitions](results/README.md) cover five complete sessions.
+The Ridge listening study is separate and has no recorded responses in this release.
+
 ```
 S→A: speech → Whisper → e_s → prior (N CLAP vectors) → frozen AudioLDM → N ambiences → f picks one
 A→S: ambience → CLAP → nearest training clips → Llama → N utterances → CosyVoice 3 → f picks one

@@ -80,7 +80,7 @@ Pour la régression, utiliser `--prior regression` et un nom de système distinc
 
 ### Réutiliser les calculs
 
-Les [statistiques de test](../outputs/local_pilot/selector/test_summary.json), les [contrôles sur dix phrases](../outputs/local_pilot/selector/pilot_summary.json) et les [manifestes d’évaluation](../outputs/local_pilot/selector/manifests/s2a) résident dans le répertoire local ignoré par Git. Les manifestes pointent vers les WAV déjà présents sur le SSD. Ils permettent de lancer le panel séparément de la collecte humaine. Le code de l’étude du sélecteur est distinct.
+Les [statistiques de test](../results/bilan.html#ridge), les contrôles sur dix phrases (`outputs/local_pilot/selector/pilot_summary.json`) et les manifestes d’évaluation (`outputs/local_pilot/selector/manifests/s2a`) résident dans le répertoire local ignoré par Git. Les manifestes pointent vers les WAV déjà présents sur le SSD. Ils permettent de lancer le panel séparément de la collecte humaine. Le code de l’étude du sélecteur est distinct.
 
 ```powershell
 & $py -B scripts/selector_experiment.py test --compat-eval outputs/local_pilot/compat/f_eval_whisper/model.pt

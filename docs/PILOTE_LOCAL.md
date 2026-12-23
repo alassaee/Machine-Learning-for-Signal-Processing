@@ -15,7 +15,7 @@ Chaque juge évalue la plausibilité de chaque référence deux fois. On garde l
 
 Pour les 30 sorties parole → ambiance, les corrélations de rang de Spearman entre les deux juges vont de −0,254 pour la plausibilité à +0,275 pour le détail. L’accord acoustique donne +0,079. Dans l’autre direction, la plausibilité atteint +0,257. Les cinq sorties d’une même scène partagent une entrée. Les 30 observations par direction ne sont donc pas indépendantes. **Éviter de choisir un système sur la seule moyenne de ce panel.**
 
-Le [diagnostic agrégé](../outputs/local_pilot/audio_panel/diagnostics.json) ne révèle aucun classement par système. Les résultats du panel sont prêts à être comparés aux notes humaines après la collecte, avec le même identifiant d’étude.
+Le diagnostic agrégé (`outputs/local_pilot/audio_panel/diagnostics.json`) ne révèle aucun classement par système. Les résultats du panel sont prêts à être comparés aux notes humaines après la collecte, avec le même identifiant d’étude.
 
 ### Méthode et limites
 
@@ -27,7 +27,7 @@ Le [diagnostic agrégé](../outputs/local_pilot/audio_panel/diagnostics.json) ne
 
 ## Variantes parole → ambiance sur la validation
 
-Les [neuf variantes](../outputs/local_pilot/prior_val/COMPARAISON.md) ont été évaluées sur 1 887 entrées de validation, avec 15 033 entrées d’apprentissage distinctes. Le rappel à 10 mesure la fréquence à laquelle le premier vecteur prédit retrouve la véritable ambiance dans les dix premières sur 1 887. Le mélange à poids égaux du réseau MLP et d’une régression linéaire régularisée Ridge passe de 11,02 % pour le MLP à 12,40 %. L’intervalle bootstrap apparié à 95 % du gain va de +0,58 à +2,23 points à banque de cibles fixe. Le cosinus moyen change à peine, de 0,542 à 0,543. Ce choix parmi plusieurs essais reste exploratoire.
+Les neuf variantes (`outputs/local_pilot/prior_val/COMPARAISON.md`) ont été évaluées sur 1 887 entrées de validation, avec 15 033 entrées d’apprentissage distinctes. Le rappel à 10 mesure la fréquence à laquelle le premier vecteur prédit retrouve la véritable ambiance dans les dix premières sur 1 887. Le mélange à poids égaux du réseau MLP et d’une régression linéaire régularisée Ridge passe de 11,02 % pour le MLP à 12,40 %. L’intervalle bootstrap apparié à 95 % du gain va de +0,58 à +2,23 points à banque de cibles fixe. Le cosinus moyen change à peine, de 0,542 à 0,543. Ce choix parmi plusieurs essais reste exploratoire.
 
 ### Après synthèse
 
@@ -40,13 +40,13 @@ Dix phrases tirées au hasard dans la validation, graine 42, ont chacune quatre 
 | Moitié MLP, moitié flow | 0,482 | 0,593 | 0,277 | 1/10 |
 | Moitié MLP, moitié Ridge | 0,467 | 0,548 | 0,147 | 2/10 |
 
-La diversité est la distance cosinus moyenne entre les quatre sons d’une même phrase. La colonne du meilleur des quatre utilise la référence pour choisir, ce qui donne une borne optimiste inaccessible en production. La différence après sélection entre MLP–flow et MLP est de −0,030, avec un intervalle bootstrap apparié à 95 % de −0,087 à +0,028. Les trois intervalles de différence par rapport au MLP incluent zéro. Les [mesures et intervalles](../outputs/local_pilot/validation_audio.json) portent sur les dix phrases, avec 10 000 rééchantillonnages et la graine 42.
+La diversité est la distance cosinus moyenne entre les quatre sons d’une même phrase. La colonne du meilleur des quatre utilise la référence pour choisir, ce qui donne une borne optimiste inaccessible en production. La différence après sélection entre MLP–flow et MLP est de −0,030, avec un intervalle bootstrap apparié à 95 % de −0,087 à +0,028. Les trois intervalles de différence par rapport au MLP incluent zéro. Les mesures et intervalles (`outputs/local_pilot/validation_audio.json`) portent sur les dix phrases, avec 10 000 rééchantillonnages et la graine 42.
 
-L’essai de [deux autres sélecteurs](../outputs/local_pilot/hybrid_audio/matched50/selection.json) conserve les mêmes fichiers pour les trois premières méthodes. En sélectionnant le son le plus proche de la prédiction MLP dans l’espace AudioLDM, le mélange MLP–flow atteint 0,490 contre 0,482 pour `f_es`. Trois cas s’améliorent, deux se dégradent et cinq sont identiques. La moyenne des rangs des deux sélecteurs donne 0,465. Ces résultats justifient de conserver le MLP et `f_es` comme point de comparaison et de travailler sur la sélection des candidats diversifiés.
+L’essai de deux autres sélecteurs (`outputs/local_pilot/hybrid_audio/matched50/selection.json`) conserve les mêmes fichiers pour les trois premières méthodes. En sélectionnant le son le plus proche de la prédiction MLP dans l’espace AudioLDM, le mélange MLP–flow atteint 0,490 contre 0,482 pour `f_es`. Trois cas s’améliorent, deux se dégradent et cinq sont identiques. La moyenne des rangs des deux sélecteurs donne 0,465. Ces résultats justifient de conserver le MLP et `f_es` comme point de comparaison et de travailler sur la sélection des candidats diversifiés.
 
 ### Notes des deux juges sur les dix phrases de validation
 
-Pour chaque phrase, les deux modèles ont noté les quatre sorties retenues et l’ambiance de référence sur cinq critères. Le [rapport de validation](../outputs/local_pilot/prior_panel/s2a/summary.json) comprend 500 notes. Les 20 contrôles restent séparés. Ces dix phrases sont distinctes des douze scènes d’écoute.
+Pour chaque phrase, les deux modèles ont noté les quatre sorties retenues et l’ambiance de référence sur cinq critères. Le rapport de validation (`outputs/local_pilot/prior_panel/s2a/summary.json`) comprend 500 notes. Les 20 contrôles restent séparés. Ces dix phrases sont distinctes des douze scènes d’écoute.
 
 | Méthode | Qwen, moyenne sur 5 | Voxtral, moyenne sur 5 | Panel standardisé |
 |---|---:|---:|---:|
