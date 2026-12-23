@@ -14,7 +14,7 @@ Le tableau donne les corrélations de rang de Spearman entre le score automatiqu
 | Voxtral Mini 3B | 0,438 | −0,192 |
 | Gemma 4 E2B | 0,017 | −0,164 |
 | Qwen et Voxtral | 0,396 | 0,311 |
-| Les trois juges | 0,420 | 0,102 |
+| Les trois juges | 0,419 | 0,102 |
 
 L’ajout de Gemma change peu l’accord observé pour la parole et le réduit pour les ambiances sur cet échantillon. Les cinq extraits d’une scène partagent le même contexte. Six scènes par direction ne permettent pas de conclure qu’un panel est généralement préférable.
 

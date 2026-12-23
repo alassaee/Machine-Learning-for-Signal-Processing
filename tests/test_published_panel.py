@@ -34,3 +34,19 @@ def test_frozen_requests_cover_listening_study():
                 used.update(clip.path for clip in task.prompt.clips)
     assert used == set(paths.values())
     assert len(used) == 72
+
+
+def test_readme_rounds_full_precision_correlations():
+    agreement = json.loads((DATA / "accord.json").read_text(encoding="utf-8"))
+    readme = (DATA / "README.md").read_text(encoding="utf-8")
+    labels = {
+        "qwen25": "Qwen2.5-Omni 3B",
+        "voxtral": "Voxtral Mini 3B",
+        "gemma4": "Gemma 4 E2B",
+        "panel_2": "Qwen et Voxtral",
+        "panel_3": "Les trois juges",
+    }
+    for judge, label in labels.items():
+        values = [agreement[d]["spearman"][judge]["overall"] for d in ("a2s", "s2a")]
+        cells = [f"{x:.3f}".replace(".", ",").replace("-", "−") for x in values]
+        assert f"| {label} | {cells[0]} | {cells[1]} |" in readme
